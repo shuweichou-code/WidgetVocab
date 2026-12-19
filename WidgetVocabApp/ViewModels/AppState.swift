@@ -526,14 +526,22 @@ final class AppState: ObservableObject {
         }
         // Try basic lemmatization fallback (strip trailing -s / -ed / -ing)
         let cleaned = rawToken.lowercased().trimmingCharacters(in: CharacterSet.letters.inverted)
-        let candidates = [
-            cleaned.hasSuffix("ing") ? String(cleaned.dropLast(3)) : nil,
-            cleaned.hasSuffix("ing") ? String(cleaned.dropLast(3)) + "e" : nil,
-            cleaned.hasSuffix("ed") ? String(cleaned.dropLast(2)) : nil,
-            cleaned.hasSuffix("ed") ? String(cleaned.dropLast(1)) : nil,
-            cleaned.hasSuffix("es") ? String(cleaned.dropLast(2)) : nil,
-            cleaned.hasSuffix("s") ? String(cleaned.dropLast(1)) : nil,
-        ].compactMap { $0 }
+        var candidates: [String] = []
+        if cleaned.hasSuffix("ing") {
+            let base = String(cleaned.dropLast(3))
+            candidates.append(base)
+            candidates.append(base + "e")
+        }
+        if cleaned.hasSuffix("ed") {
+            candidates.append(String(cleaned.dropLast(2)))
+            candidates.append(String(cleaned.dropLast(1)))
+        }
+        if cleaned.hasSuffix("es") {
+            candidates.append(String(cleaned.dropLast(2)))
+        }
+        if cleaned.hasSuffix("s") {
+            candidates.append(String(cleaned.dropLast(1)))
+        }
         for cand in candidates where cand.count >= 2 {
             if let found = db.fetchWord(exactLower: cand) {
                 return found

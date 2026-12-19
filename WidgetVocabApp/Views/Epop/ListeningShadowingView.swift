@@ -318,7 +318,7 @@ struct ListeningShadowingView: View {
             return item.sentenceEn
         }
         let range = NSRange(item.sentenceEn.startIndex..<item.sentenceEn.endIndex, in: item.sentenceEn)
-        return regex.stringByReplacingMatches(in: item.sentenceEn, options: [], range: range, with: "______")
+        return regex.stringByReplacingMatches(in: item.sentenceEn, options: [], range: range, withTemplate: "______")
     }
 
     private func checkCloze(for item: ListeningItem) {
