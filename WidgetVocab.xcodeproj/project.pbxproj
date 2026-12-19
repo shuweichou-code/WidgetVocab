@@ -1,0 +1,491 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		FC2FB7597CCB24D835653A69 /* PronunciationChecker.swift */ = {isa = PBXBuildFile; fileRef = 09377D5BD6B28C676C609784 /* PronunciationChecker.swift */; };
+		1605C4604FA347891D3C60B8 /* SpeechService.swift */ = {isa = PBXBuildFile; fileRef = D37455729D1AE752BF695FA1 /* SpeechService.swift */; };
+		4CB85543BA0CD5B5CA5589BE /* AppState.swift */ = {isa = PBXBuildFile; fileRef = 40A823B7EB3CDF1632032218 /* AppState.swift */; };
+		10506392A67FCFAE2056FD12 /* ContentView.swift */ = {isa = PBXBuildFile; fileRef = 8D194C81FBA33AD095FFE1B2 /* ContentView.swift */; };
+		93DA1CDC6823BA405F194F14 /* CustomDeckEditorView.swift */ = {isa = PBXBuildFile; fileRef = 3EA6DF23693BB1A1A2DC2C2B /* CustomDeckEditorView.swift */; };
+		6B7A44CC22584FDE50B86236 /* DeckDetailView.swift */ = {isa = PBXBuildFile; fileRef = A2655B8D20BD507030856608 /* DeckDetailView.swift */; };
+		F78FC2554BAFFE99D2B9512C /* LibraryView.swift */ = {isa = PBXBuildFile; fileRef = 53876BC891A061E37B4EBC97 /* LibraryView.swift */; };
+		0EA9BFF2558C782998D4BE76 /* PracticeHubView.swift */ = {isa = PBXBuildFile; fileRef = 0340D112F33C8B822CB1F88C /* PracticeHubView.swift */; };
+		C30078A966AE279E2E761A4C /* PronunciationView.swift */ = {isa = PBXBuildFile; fileRef = FA6F1F2EDF99B179ADA0786C /* PronunciationView.swift */; };
+		E2D418F594605E78F1B55B77 /* QuizView.swift */ = {isa = PBXBuildFile; fileRef = 3FDFDBECEBD04115F917299A /* QuizView.swift */; };
+		C23F35AC58402350C89B3ADB /* StatsView.swift */ = {isa = PBXBuildFile; fileRef = A870940FB274FEAB8CD7AD19 /* StatsView.swift */; };
+		7A36D6447E1503966AF3CE11 /* TodayView.swift */ = {isa = PBXBuildFile; fileRef = 9DC1F727592B01B17B48B18C /* TodayView.swift */; };
+		AE043899F71B98AEF77C44C7 /* WordDetailSheet.swift */ = {isa = PBXBuildFile; fileRef = C2DDA7AC7F6D173355F08D32 /* WordDetailSheet.swift */; };
+		237325807A33CF0A055450CF /* WidgetStudioView.swift */ = {isa = PBXBuildFile; fileRef = 58CB5FFBD7531A72AA361614 /* WidgetStudioView.swift */; };
+		78D8A2ACA6462004959F340E /* WidgetVocabApp.swift */ = {isa = PBXBuildFile; fileRef = 494C4DC1FD6F083E55609D0A /* WidgetVocabApp.swift */; };
+		4701E7F571859E47EC5A34C9 /* AppConfig.swift */ = {isa = PBXBuildFile; fileRef = 581A92C2CBA6BB436BF7D281 /* AppConfig.swift */; };
+		ECF120C525AB8D7C5BE97BF5 /* SM2Engine.swift */ = {isa = PBXBuildFile; fileRef = 0EA550FAFCC8E5482A1B4772 /* SM2Engine.swift */; };
+		3F0285872CEEA24216D097FF /* VocabModels.swift */ = {isa = PBXBuildFile; fileRef = 461CEA2EC6792BB4F91049A2 /* VocabModels.swift */; };
+		E66B6035A56923D3D570C96C /* SharedStore.swift */ = {isa = PBXBuildFile; fileRef = 534F482F0953CF0218770FD2 /* SharedStore.swift */; };
+		31AC312972262DA3B6A5755C /* VocabDatabase.swift */ = {isa = PBXBuildFile; fileRef = C9560F202D2669376B174642 /* VocabDatabase.swift */; };
+		792C70635746A9D3C0FF7119 /* VocabTimelineProvider.swift */ = {isa = PBXBuildFile; fileRef = CD0D749D701496F0AB05DE94 /* VocabTimelineProvider.swift */; };
+		E28E924FC8FD3EDCA39B7C2C /* VocabWidgetIntents.swift */ = {isa = PBXBuildFile; fileRef = D72BD8778331C9C8000578B7 /* VocabWidgetIntents.swift */; };
+		CAA3F66069AC8F22D65C49CB /* VocabWidgetViews.swift */ = {isa = PBXBuildFile; fileRef = 45D6AF3AA8531255CF9D4F0F /* VocabWidgetViews.swift */; };
+		F183BE2ECE9125EF79E7C393 /* WidgetVocabBundle.swift */ = {isa = PBXBuildFile; fileRef = 588A4E6C129DED12F9B9CCB5 /* WidgetVocabBundle.swift */; };
+		236F625B7186A35C0C9E51D4 /* AppConfig.swift */ = {isa = PBXBuildFile; fileRef = 581A92C2CBA6BB436BF7D281 /* AppConfig.swift */; };
+		628A0667229225E722DBDB10 /* SM2Engine.swift */ = {isa = PBXBuildFile; fileRef = 0EA550FAFCC8E5482A1B4772 /* SM2Engine.swift */; };
+		83BDEC9FD606D3FE1B3F2D71 /* VocabModels.swift */ = {isa = PBXBuildFile; fileRef = 461CEA2EC6792BB4F91049A2 /* VocabModels.swift */; };
+		F460BDC6FF15195344CE4709 /* SharedStore.swift */ = {isa = PBXBuildFile; fileRef = 534F482F0953CF0218770FD2 /* SharedStore.swift */; };
+		EB5EF921B8F7415B5FD2554A /* VocabDatabase.swift */ = {isa = PBXBuildFile; fileRef = C9560F202D2669376B174642 /* VocabDatabase.swift */; };
+		62308C05722DF5E029A582DA /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = D47979A98464CD5CD2B1DF5C /* Assets.xcassets */; };
+		48D960F79C2176091033D6F4 /* vocab.sqlite */ = {isa = PBXBuildFile; fileRef = 32146ECF105C49E46DA977EF /* vocab.sqlite */; };
+		F34CE28BCFAC4D54566AD2F2 /* vocab.sqlite */ = {isa = PBXBuildFile; fileRef = 32146ECF105C49E46DA977EF /* vocab.sqlite */; };
+		6D43371FCF6EA6B6BBFC40B3 /* WidgetVocabWidgets.appex */ = {isa = PBXBuildFile; fileRef = 98998742608306BB0E37D601 /* WidgetVocabWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		202B3384804999DAEB6D3339 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 10F7D37CD6099546620EF6F6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 66B821553EBFBFC5F0B30258;
+			remoteInfo = WidgetVocabWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		354DE1AFDDAA7FBB961D5290 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				6D43371FCF6EA6B6BBFC40B3 /* WidgetVocabWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		581A92C2CBA6BB436BF7D281 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppConfig.swift"; path = "Shared/AppConfig.swift"; sourceTree = "<group>"; };
+		0EA550FAFCC8E5482A1B4772 /* SM2Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SM2Engine.swift"; path = "Shared/Models/SM2Engine.swift"; sourceTree = "<group>"; };
+		461CEA2EC6792BB4F91049A2 /* VocabModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VocabModels.swift"; path = "Shared/Models/VocabModels.swift"; sourceTree = "<group>"; };
+		534F482F0953CF0218770FD2 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SharedStore.swift"; path = "Shared/Storage/SharedStore.swift"; sourceTree = "<group>"; };
+		C9560F202D2669376B174642 /* VocabDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VocabDatabase.swift"; path = "Shared/Storage/VocabDatabase.swift"; sourceTree = "<group>"; };
+		09377D5BD6B28C676C609784 /* PronunciationChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PronunciationChecker.swift"; path = "WidgetVocabApp/Services/PronunciationChecker.swift"; sourceTree = "<group>"; };
+		D37455729D1AE752BF695FA1 /* SpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeechService.swift"; path = "WidgetVocabApp/Services/SpeechService.swift"; sourceTree = "<group>"; };
+		40A823B7EB3CDF1632032218 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppState.swift"; path = "WidgetVocabApp/ViewModels/AppState.swift"; sourceTree = "<group>"; };
+		8D194C81FBA33AD095FFE1B2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ContentView.swift"; path = "WidgetVocabApp/Views/ContentView.swift"; sourceTree = "<group>"; };
+		3EA6DF23693BB1A1A2DC2C2B /* CustomDeckEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CustomDeckEditorView.swift"; path = "WidgetVocabApp/Views/Library/CustomDeckEditorView.swift"; sourceTree = "<group>"; };
+		A2655B8D20BD507030856608 /* DeckDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DeckDetailView.swift"; path = "WidgetVocabApp/Views/Library/DeckDetailView.swift"; sourceTree = "<group>"; };
+		53876BC891A061E37B4EBC97 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LibraryView.swift"; path = "WidgetVocabApp/Views/Library/LibraryView.swift"; sourceTree = "<group>"; };
+		0340D112F33C8B822CB1F88C /* PracticeHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PracticeHubView.swift"; path = "WidgetVocabApp/Views/Practice/PracticeHubView.swift"; sourceTree = "<group>"; };
+		FA6F1F2EDF99B179ADA0786C /* PronunciationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PronunciationView.swift"; path = "WidgetVocabApp/Views/Practice/PronunciationView.swift"; sourceTree = "<group>"; };
+		3FDFDBECEBD04115F917299A /* QuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "QuizView.swift"; path = "WidgetVocabApp/Views/Practice/QuizView.swift"; sourceTree = "<group>"; };
+		A870940FB274FEAB8CD7AD19 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StatsView.swift"; path = "WidgetVocabApp/Views/Stats/StatsView.swift"; sourceTree = "<group>"; };
+		9DC1F727592B01B17B48B18C /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TodayView.swift"; path = "WidgetVocabApp/Views/Today/TodayView.swift"; sourceTree = "<group>"; };
+		C2DDA7AC7F6D173355F08D32 /* WordDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WordDetailSheet.swift"; path = "WidgetVocabApp/Views/Today/WordDetailSheet.swift"; sourceTree = "<group>"; };
+		58CB5FFBD7531A72AA361614 /* WidgetStudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WidgetStudioView.swift"; path = "WidgetVocabApp/Views/WidgetStudio/WidgetStudioView.swift"; sourceTree = "<group>"; };
+		494C4DC1FD6F083E55609D0A /* WidgetVocabApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WidgetVocabApp.swift"; path = "WidgetVocabApp/WidgetVocabApp.swift"; sourceTree = "<group>"; };
+		CD0D749D701496F0AB05DE94 /* VocabTimelineProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VocabTimelineProvider.swift"; path = "WidgetVocabWidgets/VocabTimelineProvider.swift"; sourceTree = "<group>"; };
+		D72BD8778331C9C8000578B7 /* VocabWidgetIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VocabWidgetIntents.swift"; path = "WidgetVocabWidgets/VocabWidgetIntents.swift"; sourceTree = "<group>"; };
+		45D6AF3AA8531255CF9D4F0F /* VocabWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VocabWidgetViews.swift"; path = "WidgetVocabWidgets/VocabWidgetViews.swift"; sourceTree = "<group>"; };
+		588A4E6C129DED12F9B9CCB5 /* WidgetVocabBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WidgetVocabBundle.swift"; path = "WidgetVocabWidgets/WidgetVocabBundle.swift"; sourceTree = "<group>"; };
+		32146ECF105C49E46DA977EF /* vocab.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; name = "vocab.sqlite"; path = "Shared/Resources/vocab.sqlite"; sourceTree = "<group>"; };
+		D47979A98464CD5CD2B1DF5C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "WidgetVocabApp/Assets.xcassets"; sourceTree = "<group>"; };
+		EDCEBC95886235A2B836CBE1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "WidgetVocabApp/Info.plist"; sourceTree = "<group>"; };
+		2A393F1085032811988FD369 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "WidgetVocabWidgets/Info.plist"; sourceTree = "<group>"; };
+		4BB5609446CE83595AD6E15A /* WidgetVocab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WidgetVocab.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		98998742608306BB0E37D601 /* WidgetVocabWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WidgetVocabWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F001BC2AF9EB5498B3360756 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C86C06E737A2123D76E2FABB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		ADCF10F76EBF2A74473E9DC4 = {
+			isa = PBXGroup;
+			children = (
+				44C7E229889FE9D1BB841A79 /* Shared */,
+				A719026D6F058D448A960C1F /* WidgetVocabApp */,
+				B757593556062A16F8278BB3 /* WidgetVocabWidgets */,
+				5151B46607EBC8890D8DFCC2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5151B46607EBC8890D8DFCC2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4BB5609446CE83595AD6E15A /* WidgetVocab.app */,
+				98998742608306BB0E37D601 /* WidgetVocabWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		44C7E229889FE9D1BB841A79 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				581A92C2CBA6BB436BF7D281 /* AppConfig.swift */,
+				0EA550FAFCC8E5482A1B4772 /* SM2Engine.swift */,
+				461CEA2EC6792BB4F91049A2 /* VocabModels.swift */,
+				534F482F0953CF0218770FD2 /* SharedStore.swift */,
+				C9560F202D2669376B174642 /* VocabDatabase.swift */,
+				32146ECF105C49E46DA977EF /* vocab.sqlite */,
+			);
+			name = Shared;
+			sourceTree = "<group>";
+		};
+		A719026D6F058D448A960C1F /* WidgetVocabApp */ = {
+			isa = PBXGroup;
+			children = (
+				09377D5BD6B28C676C609784 /* PronunciationChecker.swift */,
+				D37455729D1AE752BF695FA1 /* SpeechService.swift */,
+				40A823B7EB3CDF1632032218 /* AppState.swift */,
+				8D194C81FBA33AD095FFE1B2 /* ContentView.swift */,
+				3EA6DF23693BB1A1A2DC2C2B /* CustomDeckEditorView.swift */,
+				A2655B8D20BD507030856608 /* DeckDetailView.swift */,
+				53876BC891A061E37B4EBC97 /* LibraryView.swift */,
+				0340D112F33C8B822CB1F88C /* PracticeHubView.swift */,
+				FA6F1F2EDF99B179ADA0786C /* PronunciationView.swift */,
+				3FDFDBECEBD04115F917299A /* QuizView.swift */,
+				A870940FB274FEAB8CD7AD19 /* StatsView.swift */,
+				9DC1F727592B01B17B48B18C /* TodayView.swift */,
+				C2DDA7AC7F6D173355F08D32 /* WordDetailSheet.swift */,
+				58CB5FFBD7531A72AA361614 /* WidgetStudioView.swift */,
+				494C4DC1FD6F083E55609D0A /* WidgetVocabApp.swift */,
+				D47979A98464CD5CD2B1DF5C /* Assets.xcassets */,
+				EDCEBC95886235A2B836CBE1 /* Info.plist */,
+			);
+			name = WidgetVocabApp;
+			sourceTree = "<group>";
+		};
+		B757593556062A16F8278BB3 /* WidgetVocabWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				CD0D749D701496F0AB05DE94 /* VocabTimelineProvider.swift */,
+				D72BD8778331C9C8000578B7 /* VocabWidgetIntents.swift */,
+				45D6AF3AA8531255CF9D4F0F /* VocabWidgetViews.swift */,
+				588A4E6C129DED12F9B9CCB5 /* WidgetVocabBundle.swift */,
+				2A393F1085032811988FD369 /* Info.plist */,
+			);
+			name = WidgetVocabWidgets;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D4A3A7D60D4AA927E6C90F17 /* WidgetVocab */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 23746EFE221170E24101FE05 /* Build configuration list for PBXNativeTarget "WidgetVocab" */;
+			buildPhases = (
+				8682261519D15BD64A9E5D31 /* Sources */,
+				F001BC2AF9EB5498B3360756 /* Frameworks */,
+				E28FAD8F60ECDED9B4AD087A /* Resources */,
+				354DE1AFDDAA7FBB961D5290 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EEBF23ACA4362DCE40F61D7F /* PBXTargetDependency */,
+			);
+			name = WidgetVocab;
+			productName = WidgetVocab;
+			productReference = 4BB5609446CE83595AD6E15A /* WidgetVocab.app */;
+			productType = "com.apple.product-type.application";
+		};
+		66B821553EBFBFC5F0B30258 /* WidgetVocabWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3830FEBA1CBED008B7D01379 /* Build configuration list for PBXNativeTarget "WidgetVocabWidgets" */;
+			buildPhases = (
+				85B53C7A615CCE39E04693F3 /* Sources */,
+				C86C06E737A2123D76E2FABB /* Frameworks */,
+				A0AD9CEC41780F670929E69C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WidgetVocabWidgets;
+			productName = WidgetVocabWidgets;
+			productReference = 98998742608306BB0E37D601 /* WidgetVocabWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		10F7D37CD6099546620EF6F6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D4A3A7D60D4AA927E6C90F17 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					66B821553EBFBFC5F0B30258 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "WidgetVocab" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hant";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"zh-Hant",
+				en,
+				Base,
+			);
+			mainGroup = ADCF10F76EBF2A74473E9DC4;
+			productRefGroup = 5151B46607EBC8890D8DFCC2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D4A3A7D60D4AA927E6C90F17 /* WidgetVocab */,
+				66B821553EBFBFC5F0B30258 /* WidgetVocabWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E28FAD8F60ECDED9B4AD087A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				62308C05722DF5E029A582DA,
+				48D960F79C2176091033D6F4,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0AD9CEC41780F670929E69C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F34CE28BCFAC4D54566AD2F2,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8682261519D15BD64A9E5D31 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FC2FB7597CCB24D835653A69,
+				1605C4604FA347891D3C60B8,
+				4CB85543BA0CD5B5CA5589BE,
+				10506392A67FCFAE2056FD12,
+				93DA1CDC6823BA405F194F14,
+				6B7A44CC22584FDE50B86236,
+				F78FC2554BAFFE99D2B9512C,
+				0EA9BFF2558C782998D4BE76,
+				C30078A966AE279E2E761A4C,
+				E2D418F594605E78F1B55B77,
+				C23F35AC58402350C89B3ADB,
+				7A36D6447E1503966AF3CE11,
+				AE043899F71B98AEF77C44C7,
+				237325807A33CF0A055450CF,
+				78D8A2ACA6462004959F340E,
+				4701E7F571859E47EC5A34C9,
+				ECF120C525AB8D7C5BE97BF5,
+				3F0285872CEEA24216D097FF,
+				E66B6035A56923D3D570C96C,
+				31AC312972262DA3B6A5755C,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		85B53C7A615CCE39E04693F3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				792C70635746A9D3C0FF7119,
+				E28E924FC8FD3EDCA39B7C2C,
+				CAA3F66069AC8F22D65C49CB,
+				F183BE2ECE9125EF79E7C393,
+				236F625B7186A35C0C9E51D4,
+				628A0667229225E722DBDB10,
+				83BDEC9FD606D3FE1B3F2D71,
+				F460BDC6FF15195344CE4709,
+				EB5EF921B8F7415B5FD2554A,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		EEBF23ACA4362DCE40F61D7F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 66B821553EBFBFC5F0B30258 /* WidgetVocabWidgets */;
+			targetProxy = 202B3384804999DAEB6D3339 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		855D4B0C75ECD556474FD8F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = "-lsqlite3";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4E74312DBBD620AE1CB5D771 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = "-lsqlite3";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		967DE5DAE8F9C3546488D3FD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WidgetVocabApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shuweichou.widgetvocab;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		70A5F3AAC43D0790B57ED51A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WidgetVocabApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shuweichou.widgetvocab;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		28D84A730E4B4D8D7388922C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WidgetVocabWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shuweichou.widgetvocab.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		9751983A8C4272365709CF59 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WidgetVocabWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shuweichou.widgetvocab.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "WidgetVocab" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				855D4B0C75ECD556474FD8F5 /* Debug */,
+				4E74312DBBD620AE1CB5D771 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		23746EFE221170E24101FE05 /* Build configuration list for PBXNativeTarget "WidgetVocab" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				967DE5DAE8F9C3546488D3FD /* Debug */,
+				70A5F3AAC43D0790B57ED51A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3830FEBA1CBED008B7D01379 /* Build configuration list for PBXNativeTarget "WidgetVocabWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				28D84A730E4B4D8D7388922C /* Debug */,
+				9751983A8C4272365709CF59 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 10F7D37CD6099546620EF6F6 /* Project object */;
+}
