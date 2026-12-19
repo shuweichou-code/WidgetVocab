@@ -7,6 +7,7 @@ struct WordDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     let word: VocabWord
+    @State private var showAITutor = false
 
     var body: some View {
         NavigationStack {
@@ -168,6 +169,17 @@ struct WordDetailSheet: View {
                             .foregroundStyle(.green)
                         }
                     }
+
+                    Button {
+                        showAITutor = true
+                    } label: {
+                        Label("問 AI 助教（近義字比較・道地例句・記憶法）", systemImage: "sparkles")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 13)
+                            .background(LinearGradient(colors: [Color(hex: "#2563EB"), Color(hex: "#7C3AED")], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .foregroundStyle(.white)
+                    }
                 }
                 .padding(20)
             }
@@ -181,6 +193,18 @@ struct WordDetailSheet: View {
             }
             .onAppear {
                 speech.speak(word.word, language: word.language)
+            }
+            .sheet(isPresented: $showAITutor) {
+                AskAITutorSheet(
+                    title: "\(word.word) \(word.shortPhonetic)",
+                    contextPrompt: "單字：\(word.word)\n音標：\(word.displayPhonetic)\n詞性：\(word.pos)\n中文釋義：\(word.fullMeaning)\n例句：\(word.exampleEn)",
+                    quickQuestions: [
+                        "這個字跟常見的近義字有什麼語感差別？",
+                        "請用「\(word.word)」造 3 個日常口語與職場例句（附中文翻譯）",
+                        "有什麼好記的字根字首或聯想記憶法？",
+                        "使用「\(word.word)」時台灣人最容易犯什麼文法或搭配詞錯誤？"
+                    ]
+                )
             }
         }
     }

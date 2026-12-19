@@ -63,6 +63,7 @@ struct GrammarBuilderView: View {
     @State private var checked = false
     @State private var isCorrect = false
     @State private var correctCount = 0
+    @State private var aiChallengeTarget: GrammarChallenge? = nil
 
     private var currentChallenge: GrammarChallenge? {
         guard currentIndex < challenges.count else { return nil }
@@ -269,6 +270,18 @@ struct GrammarBuilderView: View {
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
+
+                            Button {
+                                aiChallengeTarget = item
+                            } label: {
+                                Label("還有疑問？問 AI 英文助教", systemImage: "sparkles")
+                                    .font(.caption.weight(.bold))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(Color(hex: "#2563EB").opacity(0.14), in: Capsule())
+                                    .foregroundStyle(Color(hex: "#2563EB"))
+                            }
+                            .buttonStyle(.plain)
                         }
                         .padding(16)
                         .background((isCorrect ? Color.green : Color.red).opacity(0.11), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -295,6 +308,17 @@ struct GrammarBuilderView: View {
             if challenges.isEmpty {
                 loadChallenges()
             }
+        }
+        .sheet(item: $aiChallengeTarget) { item in
+            AskAITutorSheet(
+                title: "文法提問：\(item.grammarPoint)",
+                contextPrompt: "中文句意：\(item.promptZh)\n正確英文：\(item.fullSentence)\n文法考點：\(item.grammarPoint)\n干擾詞：\(item.distractors.joined(separator: ", "))\n基本解析：\(item.explanationZh)",
+                quickQuestions: [
+                    "為什麼這題不能用干擾詞（\(item.distractors.joined(separator: " / "))）？",
+                    "請再給我 3 句同樣句型的生活實用例句",
+                    "這個文法在多益或口說中常怎麼變形？"
+                ]
+            )
         }
     }
 

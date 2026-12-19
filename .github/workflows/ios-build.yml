@@ -55,11 +55,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.1.0"
+          TAG="v1.2.0"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" WidgetVocab.ipa --clobber
           else
             gh release create "$TAG" WidgetVocab.ipa \
-              --title "WidgetVocab 詞瞥 v1.1.0 — 新增 Epop 四大實戰學習系統 (iPhone IPA)" \
-              --notes "新增 Epop 核心學習功能：語境填空（漸進字母提示＋語音打字）、文法排排看（30 題六大文法＋詳盡中文解析）、聽力連音＆跟讀逐字評分（支援美／英／澳多益三口音）、6 大實戰情境對話（點字即時查詞聯動）、20 題適性程度診斷＆CEFR 10 級詞彙等級、錯題筆記本與 40 筆生活商務片語卡組！"
+              --title "WidgetVocab 詞瞥 v1.2.0 — 支援免費 AI 自由口說對話與隨點隨問助教 (iPhone IPA)" \
+              --notes "支援免費免綁卡 Google Gemini API（另相容 OpenRouter 免費模型、Groq 免費極速與 OpenAI），金鑰加密儲存在本機 iOS Keychain！新增 AI 實戰自由口說對話（自訂任意情境、即時文法糾正與更道地母語說法）以及字卡／文法／錯題本一鍵「問 AI 助教」功能。"
           fi

@@ -42,6 +42,7 @@ enum QuizMode: String, CaseIterable, Identifiable {
 
 struct PracticeHubView: View {
     @EnvironmentObject private var appState: AppState
+    @ObservedObject private var tutor = AITutorService.shared
 
     var body: some View {
         NavigationStack {
@@ -49,6 +50,46 @@ struct PracticeHubView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     // Epop-style Level & XP Companion Header
                     epopLevelBanner
+
+                    // Free AI Free-Form Conversation Hero Card
+                    NavigationLink {
+                        AIFreeChatHubView().environmentObject(appState)
+                    } label: {
+                        HStack(spacing: 14) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                    .fill(LinearGradient(colors: [Color(hex: "#2563EB"), Color(hex: "#7C3AED")], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                    .frame(width: 54, height: 54)
+                                Image(systemName: "sparkles")
+                                    .font(.title2.weight(.semibold))
+                                    .foregroundStyle(.white)
+                            }
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack(spacing: 6) {
+                                    Text("AI 自由口說對話")
+                                        .font(.headline)
+                                        .foregroundStyle(.primary)
+                                    Text(tutor.isConfigured ? tutor.provider.shortBadge : "支援免費設定")
+                                        .font(.caption2.weight(.bold))
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 2)
+                                        .background((tutor.isConfigured ? Color.green : Color(hex: "#2563EB")).opacity(0.16), in: Capsule())
+                                        .foregroundStyle(tutor.isConfigured ? .green : Color(hex: "#2563EB"))
+                                }
+                                Text("任意情境開口隨便聊！AI 即時接話、糾正文法並教你更道地母語說法")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(14)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
 
                     // 4 Core Epop Interactive Modules (2x2 Grid)
                     Text("Epop 風格四大實戰訓練")

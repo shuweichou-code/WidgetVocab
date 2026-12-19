@@ -8,6 +8,7 @@ struct MistakeNotebookView: View {
 
     @State private var selectedCategory: MistakeCategory? = nil
     @State private var showResolved = false
+    @State private var aiMistakeTarget: MistakeRecord? = nil
 
     private var filteredMistakes: [MistakeRecord] {
         appState.mistakes.filter { item in
@@ -78,6 +79,17 @@ struct MistakeNotebookView: View {
         }
         .navigationTitle("錯題筆記本")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $aiMistakeTarget) { item in
+            AskAITutorSheet(
+                title: "錯題解析：\(item.correctAnswer)",
+                contextPrompt: "題型：\(item.category.label)\n題目：\(item.prompt)\n中文提示：\(item.promptZh)\n正確答案：\(item.correctAnswer)\n我上次答錯寫成：\(item.lastWrongAnswer)\n原始解析：\(item.explanationZh)",
+                quickQuestions: [
+                    "為什麼我原本寫的答案不對？差在哪裡？",
+                    "請給我一個秒懂這條規則的記憶口訣",
+                    "再出 2 題類似的練習題考考我（先不要給我答案）"
+                ]
+            )
+        }
     }
 
     private func filterChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
@@ -159,20 +171,34 @@ struct MistakeNotebookView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if !item.isResolved {
+            HStack(spacing: 8) {
                 Button {
-                    withAnimation {
-                        appState.resolveMistake(id: item.id)
-                    }
+                    aiMistakeTarget = item
                 } label: {
-                    Label("我已經完全搞懂了（+15 XP）", systemImage: "checkmark.circle.fill")
+                    Label("問 AI 深入解析", systemImage: "sparkles")
                         .font(.caption.weight(.bold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(Color.green.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .foregroundStyle(.green)
+                        .background(Color(hex: "#2563EB").opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .foregroundStyle(Color(hex: "#2563EB"))
                 }
                 .buttonStyle(.plain)
+
+                if !item.isResolved {
+                    Button {
+                        withAnimation {
+                            appState.resolveMistake(id: item.id)
+                        }
+                    } label: {
+                        Label("已搞懂 (+15 XP)", systemImage: "checkmark.circle.fill")
+                            .font(.caption.weight(.bold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(Color.green.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .foregroundStyle(.green)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
         .padding(.vertical, 4)

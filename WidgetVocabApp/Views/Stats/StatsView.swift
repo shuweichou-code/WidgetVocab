@@ -142,10 +142,22 @@ struct StatsView: View {
                         get: { appState.speechSlowMode },
                         set: { appState.updateSpeechSettings(slowMode: $0) }
                     ))
+
+                    NavigationLink {
+                        AISettingsView()
+                    } label: {
+                        HStack {
+                            Label("免費 AI 助教設定（Gemini 等）", systemImage: "sparkles")
+                            Spacer()
+                            Text(AITutorService.shared.isConfigured ? "已連線" : "免費設定")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(AITutorService.shared.isConfigured ? .green : Color(hex: "#B45309"))
+                        }
+                    }
                 }
 
                 Section("關於 WidgetVocab 詞瞥") {
-                    LabeledContent("版本", value: "v1.1.0（含 Epop 四大訓練模組）")
+                    LabeledContent("版本", value: "v1.2.0（含免費 AI 助教＋Epop 全模組）")
                     LabeledContent("內建詞彙與片語", value: "14,796 筆（100% 離線）")
                     LabeledContent("收費與廣告", value: "免費・零廣告・零追蹤")
                 }
