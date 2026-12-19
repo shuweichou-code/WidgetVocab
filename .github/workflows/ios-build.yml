@@ -55,11 +55,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.0"
+          TAG="v1.0.1"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" WidgetVocab.ipa --clobber
           else
             gh release create "$TAG" WidgetVocab.ipa \
-              --title "詞瞥 WidgetVocab v1.0.0 (iPhone IPA)" \
-              --notes "免 Xcode、免升級 macOS！下載 \`WidgetVocab.ipa\` 後，在 Mac 上使用免費工具 Sideloadly 拖拉即可安裝至 USB 連接的 iPhone（含鎖定畫面與主畫面單字小工具，內建 14,756 筆離線單字庫）。"
+              --title "WidgetVocab 詞瞥 v1.0.1 (iPhone IPA)" \
+              --notes "修正 AltServer Error 3009（改用英文 CFBundleDisplayName 以符合 Apple 憑證 App ID 命名規則）。下載 \`WidgetVocab.ipa\` 後即可用 AltServer 直接安裝至 iPhone！"
           fi
