@@ -145,7 +145,7 @@ struct AISettingsView: View {
                             .foregroundStyle(testSucceeded ? .green : .red)
                         Text(msg)
                             .font(.caption)
-                            .foregroundStyle(testSucceeded ? .primary : .red)
+                            .foregroundStyle(testSucceeded ? Color.primary : Color.red)
                     }
                     .padding(.vertical, 2)
                 }

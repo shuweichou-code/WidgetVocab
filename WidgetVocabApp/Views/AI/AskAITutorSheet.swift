@@ -92,7 +92,7 @@ struct AskAITutorSheet: View {
                                                 : Color(uiColor: .secondarySystemGroupedBackground),
                                             in: RoundedRectangle(cornerRadius: 16, style: .continuous)
                                         )
-                                        .foregroundStyle(turn.isUser ? .white : .primary)
+                                        .foregroundStyle(turn.isUser ? Color.white : Color.primary)
                                     if !turn.isUser { Spacer(minLength: 20) }
                                 }
                                 .id(turn.id)
