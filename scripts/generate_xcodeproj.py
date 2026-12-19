@@ -375,7 +375,7 @@ def main():
 \t\t\t\tENABLE_TESTABILITY = YES;
 \t\t\t\tGCC_OPTIMIZATION_LEVEL = 0;
 \t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;
-\t\t\t\tMARKETING_VERSION = 1.0.0;
+\t\t\t\tMARKETING_VERSION = 1.1.0;
 \t\t\t\tMTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 \t\t\t\tONLY_ACTIVE_ARCH = YES;
 \t\t\t\tOTHER_LDFLAGS = "-lsqlite3";
@@ -398,7 +398,7 @@ def main():
 \t\t\t\tDEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 \t\t\t\tENABLE_NS_ASSERTIONS = NO;
 \t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = 17.0;
-\t\t\t\tMARKETING_VERSION = 1.0.0;
+\t\t\t\tMARKETING_VERSION = 1.1.0;
 \t\t\t\tOTHER_LDFLAGS = "-lsqlite3";
 \t\t\t\tSDKROOT = iphoneos;
 \t\t\t\tSWIFT_COMPILATION_MODE = wholemodule;

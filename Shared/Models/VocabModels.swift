@@ -160,6 +160,40 @@ struct DailyStudyStats: Codable, Hashable, Sendable {
     var quizAttemptTotal: Int = 0
     var pronunciationStreak: Int = 0
     var pronunciationBestStreak: Int = 0
+
+    // Epop-style gamification & CEFR vocabulary level tracking
+    var totalXP: Int = 0
+    var vocabXP: Int = 0
+    var grammarXP: Int = 0
+    var listeningXP: Int = 0
+    var speakingXP: Int = 0
+    var estimatedVocabSize: Int = 2200
+    var placementCompleted: Bool = false
+    var placementRecommendedDeckId: String = "b1"
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        currentStreak = try c.decodeIfPresent(Int.self, forKey: .currentStreak) ?? 0
+        longestStreak = try c.decodeIfPresent(Int.self, forKey: .longestStreak) ?? 0
+        lastStudyDayKey = try c.decodeIfPresent(String.self, forKey: .lastStudyDayKey) ?? ""
+        reviewedToday = try c.decodeIfPresent(Int.self, forKey: .reviewedToday) ?? 0
+        dailyGoal = try c.decodeIfPresent(Int.self, forKey: .dailyGoal) ?? 15
+        totalReviews = try c.decodeIfPresent(Int.self, forKey: .totalReviews) ?? 0
+        quizCorrectTotal = try c.decodeIfPresent(Int.self, forKey: .quizCorrectTotal) ?? 0
+        quizAttemptTotal = try c.decodeIfPresent(Int.self, forKey: .quizAttemptTotal) ?? 0
+        pronunciationStreak = try c.decodeIfPresent(Int.self, forKey: .pronunciationStreak) ?? 0
+        pronunciationBestStreak = try c.decodeIfPresent(Int.self, forKey: .pronunciationBestStreak) ?? 0
+        totalXP = try c.decodeIfPresent(Int.self, forKey: .totalXP) ?? 0
+        vocabXP = try c.decodeIfPresent(Int.self, forKey: .vocabXP) ?? 0
+        grammarXP = try c.decodeIfPresent(Int.self, forKey: .grammarXP) ?? 0
+        listeningXP = try c.decodeIfPresent(Int.self, forKey: .listeningXP) ?? 0
+        speakingXP = try c.decodeIfPresent(Int.self, forKey: .speakingXP) ?? 0
+        estimatedVocabSize = try c.decodeIfPresent(Int.self, forKey: .estimatedVocabSize) ?? 2200
+        placementCompleted = try c.decodeIfPresent(Bool.self, forKey: .placementCompleted) ?? false
+        placementRecommendedDeckId = try c.decodeIfPresent(String.self, forKey: .placementRecommendedDeckId) ?? "b1"
+    }
 }
 
 enum SpeechAccent: String, CaseIterable, Codable, Identifiable, Sendable {

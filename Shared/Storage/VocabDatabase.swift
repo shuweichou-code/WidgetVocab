@@ -250,6 +250,67 @@ final class VocabDatabase: @unchecked Sendable {
         return results
     }
 
+    func fetchWordsWithExamples(deckId: String? = nil, limit: Int = 40) -> [VocabWord] {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let db else { return [] }
+
+        let sql: String
+        if let deckId, deckId != "all" {
+            sql = """
+            \(Self.selectWordColumns) FROM words
+            WHERE deck_id = ? AND language = 'en' AND example_en != ''
+            ORDER BY RANDOM()
+            LIMIT ?
+            """
+        } else {
+            sql = """
+            \(Self.selectWordColumns) FROM words
+            WHERE language = 'en' AND example_en != ''
+            ORDER BY RANDOM()
+            LIMIT ?
+            """
+        }
+
+        var stmt: OpaquePointer?
+        defer { sqlite3_finalize(stmt) }
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return [] }
+
+        if let deckId, deckId != "all" {
+            bindText(stmt, 1, deckId)
+            sqlite3_bind_int(stmt, 2, Int32(limit))
+        } else {
+            sqlite3_bind_int(stmt, 1, Int32(limit))
+        }
+
+        var results: [VocabWord] = []
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            results.append(readWord(stmt))
+        }
+        return results
+    }
+
+    func fetchWord(exactLower word: String) -> VocabWord? {
+        let cleaned = word
+            .lowercased()
+            .trimmingCharacters(in: CharacterSet.letters.inverted)
+        guard cleaned.count >= 2 else { return nil }
+
+        lock.lock()
+        defer { lock.unlock() }
+        guard let db else { return nil }
+
+        let sql = "\(Self.selectWordColumns) FROM words WHERE LOWER(word) = ? LIMIT 1"
+        var stmt: OpaquePointer?
+        defer { sqlite3_finalize(stmt) }
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return nil }
+        bindText(stmt, 1, cleaned)
+        if sqlite3_step(stmt) == SQLITE_ROW {
+            return readWord(stmt)
+        }
+        return nil
+    }
+
     // MARK: - Helpers
 
     private static let selectWordColumns = """

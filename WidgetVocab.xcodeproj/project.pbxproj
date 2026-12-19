@@ -7,10 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2D5647309A3E6FB0E34ABC84 /* EpopCurriculum.swift */ = {isa = PBXBuildFile; fileRef = A70AA0BCA078113658B31FD4 /* EpopCurriculum.swift */; };
 		FC2FB7597CCB24D835653A69 /* PronunciationChecker.swift */ = {isa = PBXBuildFile; fileRef = 09377D5BD6B28C676C609784 /* PronunciationChecker.swift */; };
+		C890A8FB70E51763B12E510D /* SentenceSpeechRecognizer.swift */ = {isa = PBXBuildFile; fileRef = 2320C3FB866B0FA4A13F5B03 /* SentenceSpeechRecognizer.swift */; };
 		1605C4604FA347891D3C60B8 /* SpeechService.swift */ = {isa = PBXBuildFile; fileRef = D37455729D1AE752BF695FA1 /* SpeechService.swift */; };
 		4CB85543BA0CD5B5CA5589BE /* AppState.swift */ = {isa = PBXBuildFile; fileRef = 40A823B7EB3CDF1632032218 /* AppState.swift */; };
 		10506392A67FCFAE2056FD12 /* ContentView.swift */ = {isa = PBXBuildFile; fileRef = 8D194C81FBA33AD095FFE1B2 /* ContentView.swift */; };
+		3228004C832520FD16880D9A /* ContextClozeView.swift */ = {isa = PBXBuildFile; fileRef = FFDAC1D94470308BE4804377 /* ContextClozeView.swift */; };
+		AF6999A72F8DF59ABF717088 /* GrammarBuilderView.swift */ = {isa = PBXBuildFile; fileRef = 81FFB99D6F3A569B0636EDB7 /* GrammarBuilderView.swift */; };
+		5305EACF8986F3B9044CC704 /* ListeningShadowingView.swift */ = {isa = PBXBuildFile; fileRef = 1820BD5F95EC30B6748154E6 /* ListeningShadowingView.swift */; };
+		6CC6C60CE8E8600F2E5A360A /* MistakeNotebookView.swift */ = {isa = PBXBuildFile; fileRef = 68041A33E7CC0A999BAD5C75 /* MistakeNotebookView.swift */; };
+		15F49E6162D7A72EFBD6A6F6 /* PlacementTestView.swift */ = {isa = PBXBuildFile; fileRef = 7037657C3EB7FEAA7B8FEEBB /* PlacementTestView.swift */; };
+		AE216D27F486291620EAD94F /* RoleplayHubView.swift */ = {isa = PBXBuildFile; fileRef = C42D0F7840E000C6ECC83F68 /* RoleplayHubView.swift */; };
 		93DA1CDC6823BA405F194F14 /* CustomDeckEditorView.swift */ = {isa = PBXBuildFile; fileRef = 3EA6DF23693BB1A1A2DC2C2B /* CustomDeckEditorView.swift */; };
 		6B7A44CC22584FDE50B86236 /* DeckDetailView.swift */ = {isa = PBXBuildFile; fileRef = A2655B8D20BD507030856608 /* DeckDetailView.swift */; };
 		F78FC2554BAFFE99D2B9512C /* LibraryView.swift */ = {isa = PBXBuildFile; fileRef = 53876BC891A061E37B4EBC97 /* LibraryView.swift */; };
@@ -23,6 +31,7 @@
 		237325807A33CF0A055450CF /* WidgetStudioView.swift */ = {isa = PBXBuildFile; fileRef = 58CB5FFBD7531A72AA361614 /* WidgetStudioView.swift */; };
 		78D8A2ACA6462004959F340E /* WidgetVocabApp.swift */ = {isa = PBXBuildFile; fileRef = 494C4DC1FD6F083E55609D0A /* WidgetVocabApp.swift */; };
 		4701E7F571859E47EC5A34C9 /* AppConfig.swift */ = {isa = PBXBuildFile; fileRef = 581A92C2CBA6BB436BF7D281 /* AppConfig.swift */; };
+		ABAA39C8F18A7FA8482CF941 /* EpopModels.swift */ = {isa = PBXBuildFile; fileRef = 944FA5D7C4DB65044235B2E1 /* EpopModels.swift */; };
 		ECF120C525AB8D7C5BE97BF5 /* SM2Engine.swift */ = {isa = PBXBuildFile; fileRef = 0EA550FAFCC8E5482A1B4772 /* SM2Engine.swift */; };
 		3F0285872CEEA24216D097FF /* VocabModels.swift */ = {isa = PBXBuildFile; fileRef = 461CEA2EC6792BB4F91049A2 /* VocabModels.swift */; };
 		E66B6035A56923D3D570C96C /* SharedStore.swift */ = {isa = PBXBuildFile; fileRef = 534F482F0953CF0218770FD2 /* SharedStore.swift */; };
@@ -32,6 +41,7 @@
 		CAA3F66069AC8F22D65C49CB /* VocabWidgetViews.swift */ = {isa = PBXBuildFile; fileRef = 45D6AF3AA8531255CF9D4F0F /* VocabWidgetViews.swift */; };
 		F183BE2ECE9125EF79E7C393 /* WidgetVocabBundle.swift */ = {isa = PBXBuildFile; fileRef = 588A4E6C129DED12F9B9CCB5 /* WidgetVocabBundle.swift */; };
 		236F625B7186A35C0C9E51D4 /* AppConfig.swift */ = {isa = PBXBuildFile; fileRef = 581A92C2CBA6BB436BF7D281 /* AppConfig.swift */; };
+		740DE2D1695DC9A604C84F5C /* EpopModels.swift */ = {isa = PBXBuildFile; fileRef = 944FA5D7C4DB65044235B2E1 /* EpopModels.swift */; };
 		628A0667229225E722DBDB10 /* SM2Engine.swift */ = {isa = PBXBuildFile; fileRef = 0EA550FAFCC8E5482A1B4772 /* SM2Engine.swift */; };
 		83BDEC9FD606D3FE1B3F2D71 /* VocabModels.swift */ = {isa = PBXBuildFile; fileRef = 461CEA2EC6792BB4F91049A2 /* VocabModels.swift */; };
 		F460BDC6FF15195344CE4709 /* SharedStore.swift */ = {isa = PBXBuildFile; fileRef = 534F482F0953CF0218770FD2 /* SharedStore.swift */; };
@@ -68,14 +78,23 @@
 
 /* Begin PBXFileReference section */
 		581A92C2CBA6BB436BF7D281 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppConfig.swift"; path = "Shared/AppConfig.swift"; sourceTree = "<group>"; };
+		944FA5D7C4DB65044235B2E1 /* EpopModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "EpopModels.swift"; path = "Shared/Models/EpopModels.swift"; sourceTree = "<group>"; };
 		0EA550FAFCC8E5482A1B4772 /* SM2Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SM2Engine.swift"; path = "Shared/Models/SM2Engine.swift"; sourceTree = "<group>"; };
 		461CEA2EC6792BB4F91049A2 /* VocabModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VocabModels.swift"; path = "Shared/Models/VocabModels.swift"; sourceTree = "<group>"; };
 		534F482F0953CF0218770FD2 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SharedStore.swift"; path = "Shared/Storage/SharedStore.swift"; sourceTree = "<group>"; };
 		C9560F202D2669376B174642 /* VocabDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VocabDatabase.swift"; path = "Shared/Storage/VocabDatabase.swift"; sourceTree = "<group>"; };
+		A70AA0BCA078113658B31FD4 /* EpopCurriculum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "EpopCurriculum.swift"; path = "WidgetVocabApp/Data/EpopCurriculum.swift"; sourceTree = "<group>"; };
 		09377D5BD6B28C676C609784 /* PronunciationChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PronunciationChecker.swift"; path = "WidgetVocabApp/Services/PronunciationChecker.swift"; sourceTree = "<group>"; };
+		2320C3FB866B0FA4A13F5B03 /* SentenceSpeechRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SentenceSpeechRecognizer.swift"; path = "WidgetVocabApp/Services/SentenceSpeechRecognizer.swift"; sourceTree = "<group>"; };
 		D37455729D1AE752BF695FA1 /* SpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeechService.swift"; path = "WidgetVocabApp/Services/SpeechService.swift"; sourceTree = "<group>"; };
 		40A823B7EB3CDF1632032218 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppState.swift"; path = "WidgetVocabApp/ViewModels/AppState.swift"; sourceTree = "<group>"; };
 		8D194C81FBA33AD095FFE1B2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ContentView.swift"; path = "WidgetVocabApp/Views/ContentView.swift"; sourceTree = "<group>"; };
+		FFDAC1D94470308BE4804377 /* ContextClozeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ContextClozeView.swift"; path = "WidgetVocabApp/Views/Epop/ContextClozeView.swift"; sourceTree = "<group>"; };
+		81FFB99D6F3A569B0636EDB7 /* GrammarBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GrammarBuilderView.swift"; path = "WidgetVocabApp/Views/Epop/GrammarBuilderView.swift"; sourceTree = "<group>"; };
+		1820BD5F95EC30B6748154E6 /* ListeningShadowingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ListeningShadowingView.swift"; path = "WidgetVocabApp/Views/Epop/ListeningShadowingView.swift"; sourceTree = "<group>"; };
+		68041A33E7CC0A999BAD5C75 /* MistakeNotebookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MistakeNotebookView.swift"; path = "WidgetVocabApp/Views/Epop/MistakeNotebookView.swift"; sourceTree = "<group>"; };
+		7037657C3EB7FEAA7B8FEEBB /* PlacementTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PlacementTestView.swift"; path = "WidgetVocabApp/Views/Epop/PlacementTestView.swift"; sourceTree = "<group>"; };
+		C42D0F7840E000C6ECC83F68 /* RoleplayHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RoleplayHubView.swift"; path = "WidgetVocabApp/Views/Epop/RoleplayHubView.swift"; sourceTree = "<group>"; };
 		3EA6DF23693BB1A1A2DC2C2B /* CustomDeckEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CustomDeckEditorView.swift"; path = "WidgetVocabApp/Views/Library/CustomDeckEditorView.swift"; sourceTree = "<group>"; };
 		A2655B8D20BD507030856608 /* DeckDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DeckDetailView.swift"; path = "WidgetVocabApp/Views/Library/DeckDetailView.swift"; sourceTree = "<group>"; };
 		53876BC891A061E37B4EBC97 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LibraryView.swift"; path = "WidgetVocabApp/Views/Library/LibraryView.swift"; sourceTree = "<group>"; };
@@ -140,6 +159,7 @@
 			isa = PBXGroup;
 			children = (
 				581A92C2CBA6BB436BF7D281 /* AppConfig.swift */,
+				944FA5D7C4DB65044235B2E1 /* EpopModels.swift */,
 				0EA550FAFCC8E5482A1B4772 /* SM2Engine.swift */,
 				461CEA2EC6792BB4F91049A2 /* VocabModels.swift */,
 				534F482F0953CF0218770FD2 /* SharedStore.swift */,
@@ -152,10 +172,18 @@
 		A719026D6F058D448A960C1F /* WidgetVocabApp */ = {
 			isa = PBXGroup;
 			children = (
+				A70AA0BCA078113658B31FD4 /* EpopCurriculum.swift */,
 				09377D5BD6B28C676C609784 /* PronunciationChecker.swift */,
+				2320C3FB866B0FA4A13F5B03 /* SentenceSpeechRecognizer.swift */,
 				D37455729D1AE752BF695FA1 /* SpeechService.swift */,
 				40A823B7EB3CDF1632032218 /* AppState.swift */,
 				8D194C81FBA33AD095FFE1B2 /* ContentView.swift */,
+				FFDAC1D94470308BE4804377 /* ContextClozeView.swift */,
+				81FFB99D6F3A569B0636EDB7 /* GrammarBuilderView.swift */,
+				1820BD5F95EC30B6748154E6 /* ListeningShadowingView.swift */,
+				68041A33E7CC0A999BAD5C75 /* MistakeNotebookView.swift */,
+				7037657C3EB7FEAA7B8FEEBB /* PlacementTestView.swift */,
+				C42D0F7840E000C6ECC83F68 /* RoleplayHubView.swift */,
 				3EA6DF23693BB1A1A2DC2C2B /* CustomDeckEditorView.swift */,
 				A2655B8D20BD507030856608 /* DeckDetailView.swift */,
 				53876BC891A061E37B4EBC97 /* LibraryView.swift */,
@@ -287,10 +315,18 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2D5647309A3E6FB0E34ABC84,
 				FC2FB7597CCB24D835653A69,
+				C890A8FB70E51763B12E510D,
 				1605C4604FA347891D3C60B8,
 				4CB85543BA0CD5B5CA5589BE,
 				10506392A67FCFAE2056FD12,
+				3228004C832520FD16880D9A,
+				AF6999A72F8DF59ABF717088,
+				5305EACF8986F3B9044CC704,
+				6CC6C60CE8E8600F2E5A360A,
+				15F49E6162D7A72EFBD6A6F6,
+				AE216D27F486291620EAD94F,
 				93DA1CDC6823BA405F194F14,
 				6B7A44CC22584FDE50B86236,
 				F78FC2554BAFFE99D2B9512C,
@@ -303,6 +339,7 @@
 				237325807A33CF0A055450CF,
 				78D8A2ACA6462004959F340E,
 				4701E7F571859E47EC5A34C9,
+				ABAA39C8F18A7FA8482CF941,
 				ECF120C525AB8D7C5BE97BF5,
 				3F0285872CEEA24216D097FF,
 				E66B6035A56923D3D570C96C,
@@ -319,6 +356,7 @@
 				CAA3F66069AC8F22D65C49CB,
 				F183BE2ECE9125EF79E7C393,
 				236F625B7186A35C0C9E51D4,
+				740DE2D1695DC9A604C84F5C,
 				628A0667229225E722DBDB10,
 				83BDEC9FD606D3FE1B3F2D71,
 				F460BDC6FF15195344CE4709,
@@ -349,7 +387,7 @@
 				ENABLE_TESTABILITY = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_LDFLAGS = "-lsqlite3";
@@ -372,7 +410,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				OTHER_LDFLAGS = "-lsqlite3";
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;

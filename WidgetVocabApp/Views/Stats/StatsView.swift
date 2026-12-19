@@ -4,17 +4,95 @@ struct StatsView: View {
     @EnvironmentObject private var appState: AppState
 
     var body: some View {
+        let level = appState.currentCEFRLevel
+        let vocabCount = appState.effectiveEstimatedVocab
+        let levelProgress = min(1.0, max(0.0, Double(vocabCount - level.minWords) / Double(max(1, level.nextMilestone - level.minWords))))
+
         NavigationStack {
             List {
+                // Epop-style CEFR 10-Level Vocabulary Indicator Card
+                Section("CEFR 詞彙等級與夥伴") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 14) {
+                            Text(level.companionEmoji)
+                                .font(.system(size: 46))
+                                .frame(width: 66, height: 66)
+                                .background(Color(hex: level.accentHex).opacity(0.14), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack(spacing: 6) {
+                                    Text("Lv.\(level.levelNumber) / 10")
+                                        .font(.caption.weight(.bold))
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 2)
+                                        .background(Color(hex: level.accentHex).opacity(0.16), in: Capsule())
+                                        .foregroundStyle(Color(hex: level.accentHex))
+                                    Text("CEFR \(level.cefrCode)")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(.secondary)
+                                }
+                                Text("\(level.title) · \(level.companionTitle)")
+                                    .font(.headline)
+                                Text("預估詞彙量：\(vocabCount.formatted()) 字")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Color(hex: level.accentHex))
+                            }
+                        }
+
+                        Text(level.canDoDescription)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            ProgressView(value: levelProgress)
+                                .tint(Color(hex: level.accentHex))
+                            HStack {
+                                Text("累計 \(appState.stats.totalXP) XP")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                Spacer()
+                                Text("下一階段目標：\(level.nextMilestone.formatted()) 字")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+
+                        NavigationLink {
+                            PlacementTestView().environmentObject(appState)
+                        } label: {
+                            Label(
+                                appState.stats.placementCompleted ? "重新進行 20 題程度診斷" : "開始 20 題程度診斷測出精準等級",
+                                systemImage: "sparkles"
+                            )
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(Color(hex: level.accentHex).opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .foregroundStyle(Color(hex: level.accentHex))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.vertical, 6)
+                }
+
                 // Summary cards
                 Section("學習總覽") {
-                    HStack(spacing: 12) {
+                    HStack(spacing: 10) {
                         statTile(value: "\(appState.stats.currentStreak)", label: "連續天數", icon: "flame.fill", color: .orange)
-                        statTile(value: "\(appState.totalMasteredCount)", label: "已掌握字數", icon: "checkmark.seal.fill", color: .green)
-                        statTile(value: "\(appState.stats.totalReviews)", label: "累計複習", icon: "rectangle.stack.fill", color: .blue)
+                        statTile(value: "\(appState.totalMasteredCount)", label: "已掌握", icon: "checkmark.seal.fill", color: .green)
+                        statTile(value: "\(appState.unresolvedMistakes.count)", label: "待修錯題", icon: "book.pages.fill", color: .red)
+                        statTile(value: "\(appState.stats.totalXP)", label: "總經驗XP", icon: "star.fill", color: .purple)
                     }
                     .listRowInsets(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12))
                     .listRowBackground(Color.clear)
+                }
+
+                // 4-Skill XP Breakdown (Epop 四大能力分佈)
+                Section("四大能力成長（XP 分佈）") {
+                    skillRow(title: "詞彙與填空", icon: "text.insert", xp: appState.stats.vocabXP, color: Color(hex: "#EA580C"))
+                    skillRow(title: "文法與句型", icon: "rectangle.3.offgrid.fill", xp: appState.stats.grammarXP, color: Color(hex: "#7C3AED"))
+                    skillRow(title: "聽力與連音", icon: "ear.and.waveform", xp: appState.stats.listeningXP, color: Color(hex: "#0284C7"))
+                    skillRow(title: "口說與對話", icon: "mic.fill", xp: appState.stats.speakingXP, color: Color(hex: "#0F766E"))
                 }
 
                 // Per-level progress
@@ -51,7 +129,7 @@ struct StatsView: View {
                         step: 5
                     )
 
-                    Picker("英文發音口音", selection: Binding(
+                    Picker("英文發音口音（支援多益三口音）", selection: Binding(
                         get: { appState.speechAccent },
                         set: { appState.updateSpeechSettings(accent: $0) }
                     )) {
@@ -66,30 +144,49 @@ struct StatsView: View {
                     ))
                 }
 
-                Section("關於詞瞥 WidgetVocab") {
-                    LabeledContent("內建單字總數", value: "14,756 字（100% 離線）")
+                Section("關於 WidgetVocab 詞瞥") {
+                    LabeledContent("版本", value: "v1.1.0（含 Epop 四大訓練模組）")
+                    LabeledContent("內建詞彙與片語", value: "14,796 筆（100% 離線）")
                     LabeledContent("收費與廣告", value: "免費・零廣告・零追蹤")
-                    LabeledContent("記憶演算法", value: "SM-2 間隔重複")
                 }
             }
             .navigationTitle("學習進度")
         }
     }
 
+    private func skillRow(title: String, icon: String, xp: Int, color: Color) -> some View {
+        let maxXP = max(100, appState.stats.vocabXP, appState.stats.grammarXP, appState.stats.listeningXP, appState.stats.speakingXP)
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack {
+                Label(title, systemImage: icon)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(color)
+                Spacer()
+                Text("\(xp) XP")
+                    .font(.caption.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            ProgressView(value: Double(xp), total: Double(maxXP))
+                .tint(color)
+        }
+        .padding(.vertical, 2)
+    }
+
     private func statTile(value: String, label: String, icon: String, color: Color) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 5) {
             Image(systemName: icon)
-                .font(.title3)
+                .font(.body)
                 .foregroundStyle(color)
             Text(value)
-                .font(.title2.weight(.bold))
+                .font(.headline.weight(.bold))
                 .monospacedDigit()
             Text(label)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(.vertical, 12)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }

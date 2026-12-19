@@ -55,11 +55,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.1"
+          TAG="v1.1.0"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" WidgetVocab.ipa --clobber
           else
             gh release create "$TAG" WidgetVocab.ipa \
-              --title "WidgetVocab 詞瞥 v1.0.1 (iPhone IPA)" \
-              --notes "修正 AltServer Error 3009（改用英文 CFBundleDisplayName 以符合 Apple 憑證 App ID 命名規則）。下載 \`WidgetVocab.ipa\` 後即可用 AltServer 直接安裝至 iPhone！"
+              --title "WidgetVocab 詞瞥 v1.1.0 — 新增 Epop 四大實戰學習系統 (iPhone IPA)" \
+              --notes "新增 Epop 核心學習功能：語境填空（漸進字母提示＋語音打字）、文法排排看（30 題六大文法＋詳盡中文解析）、聽力連音＆跟讀逐字評分（支援美／英／澳多益三口音）、6 大實戰情境對話（點字即時查詞聯動）、20 題適性程度診斷＆CEFR 10 級詞彙等級、錯題筆記本與 40 筆生活商務片語卡組！"
           fi

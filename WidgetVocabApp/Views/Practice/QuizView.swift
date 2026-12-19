@@ -189,9 +189,20 @@ struct QuizView: View {
                     appState.recordQuizResult(correct: isCorrect)
                     if isCorrect {
                         correctCount += 1
+                        appState.awardXP(10, skill: .vocab, countAsStudyActivity: false)
                     } else {
                         missedWords.append(question.target)
                         appState.reviewWord(question.target, rating: .again)
+                        appState.recordMistake(
+                            id: "quiz_\(question.target.id)",
+                            category: .quiz,
+                            prompt: "\(question.target.word) \(question.target.shortPhonetic)",
+                            promptZh: question.target.exampleZh,
+                            correctAnswer: question.target.shortMeaning,
+                            wrongAnswer: mode == .wordToMeaning ? option.shortMeaning : option.word,
+                            explanationZh: question.target.fullMeaning + (question.target.exampleEn.isEmpty ? "" : "\n例句：\(question.target.exampleEn)"),
+                            wordId: question.target.id
+                        )
                     }
                     speech.speak(question.target.word, language: question.target.language)
                 } label: {

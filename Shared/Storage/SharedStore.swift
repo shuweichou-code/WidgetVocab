@@ -101,6 +101,25 @@ final class SharedStore: @unchecked Sendable {
     private var progressFileURL: URL { storageDir.appendingPathComponent("progress.json") }
     private var customDecksFileURL: URL { storageDir.appendingPathComponent("custom_decks.json") }
     private var statsFileURL: URL { storageDir.appendingPathComponent("stats.json") }
+    private var mistakesFileURL: URL { storageDir.appendingPathComponent("mistakes.json") }
+
+    func loadMistakes() -> [MistakeRecord] {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let data = try? Data(contentsOf: mistakesFileURL),
+              let decoded = try? JSONDecoder().decode([MistakeRecord].self, from: data) else {
+            return []
+        }
+        return decoded
+    }
+
+    func saveMistakes(_ mistakes: [MistakeRecord]) {
+        lock.lock()
+        defer { lock.unlock() }
+        if let data = try? JSONEncoder().encode(mistakes) {
+            try? data.write(to: mistakesFileURL, options: .atomic)
+        }
+    }
 
     func loadAllProgress() -> [Int: WordProgress] {
         lock.lock()

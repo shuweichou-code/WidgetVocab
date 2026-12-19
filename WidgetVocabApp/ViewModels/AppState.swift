@@ -8,6 +8,7 @@ final class AppState: ObservableObject {
     @Published var customDecks: [CustomDeckRecord] = []
     @Published var progressMap: [Int: WordProgress] = [:]
     @Published var stats: DailyStudyStats = DailyStudyStats()
+    @Published var mistakes: [MistakeRecord] = []
 
     @Published var activeDeckId: String = "b1"
     @Published var studyQueue: [VocabWord] = []
@@ -32,6 +33,7 @@ final class AppState: ObservableObject {
         customDecks = store.loadCustomDecks()
         progressMap = store.loadAllProgress()
         stats = store.loadStats()
+        mistakes = store.loadMistakes()
 
         activeDeckId = store.activeDeckId
         preferredTheme = store.preferredTheme
@@ -430,4 +432,114 @@ final class AppState: ObservableObject {
         }
         return count
     }
+
+    // MARK: - Epop Gamification (XP, CEFR 10-Level Indicator & Placement Test)
+
+    var effectiveEstimatedVocab: Int {
+        stats.estimatedVocabSize + totalMasteredCount * 3 + (stats.totalXP / 25)
+    }
+
+    var currentCEFRLevel: CEFRVocabLevel {
+        CEFRVocabLevel.evaluate(estimatedWords: effectiveEstimatedVocab)
+    }
+
+    var unresolvedMistakes: [MistakeRecord] {
+        mistakes.filter { !$0.isResolved }.sorted { $0.lastMissedAt > $1.lastMissedAt }
+    }
+
+    func awardXP(_ amount: Int, skill: StudySkillArea, countAsStudyActivity: Bool = true) {
+        if countAsStudyActivity {
+            stats = store.recordStudyActivity(count: 1)
+        }
+        stats.totalXP += amount
+        switch skill {
+        case .vocab: stats.vocabXP += amount
+        case .grammar: stats.grammarXP += amount
+        case .listening: stats.listeningXP += amount
+        case .speaking: stats.speakingXP += amount
+        }
+        store.saveStats(stats)
+    }
+
+    func savePlacementResult(estimatedWords: Int, recommendedDeckId: String) {
+        stats = store.recordStudyActivity(count: 5)
+        stats.estimatedVocabSize = estimatedWords
+        stats.placementCompleted = true
+        stats.placementRecommendedDeckId = recommendedDeckId
+        stats.totalXP += 100
+        stats.vocabXP += 100
+        store.saveStats(stats)
+        selectActiveDeck(recommendedDeckId)
+    }
+
+    // MARK: - Epop Mistake Notebook (錯題筆記本)
+
+    func recordMistake(
+        id: String,
+        category: MistakeCategory,
+        prompt: String,
+        promptZh: String,
+        correctAnswer: String,
+        wrongAnswer: String,
+        explanationZh: String,
+        wordId: Int? = nil
+    ) {
+        if let idx = mistakes.firstIndex(where: { $0.id == id }) {
+            mistakes[idx].mistakeCount += 1
+            mistakes[idx].lastWrongAnswer = wrongAnswer
+            mistakes[idx].lastMissedAt = Date()
+            mistakes[idx].isResolved = false
+        } else {
+            let record = MistakeRecord(
+                id: id,
+                category: category,
+                prompt: prompt,
+                promptZh: promptZh,
+                correctAnswer: correctAnswer,
+                lastWrongAnswer: wrongAnswer,
+                explanationZh: explanationZh,
+                wordId: wordId,
+                mistakeCount: 1,
+                lastMissedAt: Date(),
+                isResolved: false
+            )
+            mistakes.insert(record, at: 0)
+        }
+        store.saveMistakes(mistakes)
+    }
+
+    func resolveMistake(id: String) {
+        guard let idx = mistakes.firstIndex(where: { $0.id == id }) else { return }
+        mistakes[idx].isResolved = true
+        store.saveMistakes(mistakes)
+        awardXP(15, skill: .vocab, countAsStudyActivity: false)
+    }
+
+    func deleteMistake(id: String) {
+        mistakes.removeAll { $0.id == id }
+        store.saveMistakes(mistakes)
+    }
+
+    func lookupDialogueWord(_ rawToken: String) -> VocabWord? {
+        if let exact = db.fetchWord(exactLower: rawToken) {
+            return exact
+        }
+        // Try basic lemmatization fallback (strip trailing -s / -ed / -ing)
+        let cleaned = rawToken.lowercased().trimmingCharacters(in: CharacterSet.letters.inverted)
+        let candidates = [
+            cleaned.hasSuffix("ing") ? String(cleaned.dropLast(3)) : nil,
+            cleaned.hasSuffix("ing") ? String(cleaned.dropLast(3)) + "e" : nil,
+            cleaned.hasSuffix("ed") ? String(cleaned.dropLast(2)) : nil,
+            cleaned.hasSuffix("ed") ? String(cleaned.dropLast(1)) : nil,
+            cleaned.hasSuffix("es") ? String(cleaned.dropLast(2)) : nil,
+            cleaned.hasSuffix("s") ? String(cleaned.dropLast(1)) : nil,
+        ].compactMap { $0 }
+        for cand in candidates where cand.count >= 2 {
+            if let found = db.fetchWord(exactLower: cand) {
+                return found
+            }
+        }
+        return nil
+    }
 }
+

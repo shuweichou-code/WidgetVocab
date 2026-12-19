@@ -94,6 +94,7 @@ struct VocabTimelineProvider: AppIntentTimelineProvider {
         case "c1": return "C1"
         case "c2": return "C2"
         case "jp": return "JLPT"
+        case "phrases": return "片語"
         case "saved": return "收藏"
         case "all": return "混排"
         default: return "自訂"
