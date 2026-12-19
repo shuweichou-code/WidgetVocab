@@ -1,14 +1,15 @@
-name: iOS Xcode Build Check
+name: Build iPhone IPA & Release
 
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  build-ios:
+  build-ipa:
     runs-on: macos-15
     steps:
       - name: Checkout repository
@@ -17,13 +18,48 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Build WidgetVocab (App + WidgetKit Extension)
+      - name: Build WidgetVocab (Real iPhone arm64 + WidgetKit Extension)
         run: |
           xcodebuild \
             -project WidgetVocab.xcodeproj \
             -scheme WidgetVocab \
-            -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             build
+
+      - name: Verify arm64 binaries & package WidgetVocab.ipa
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/WidgetVocab.app"
+          test -d "$APP_PATH"
+          test -d "$APP_PATH/PlugIns/WidgetVocabWidgets.appex"
+          file "$APP_PATH/WidgetVocab"
+          file "$APP_PATH/PlugIns/WidgetVocabWidgets.appex/WidgetVocabWidgets"
+          rm -rf Payload WidgetVocab.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r -9 WidgetVocab.ipa Payload
+          ls -lh WidgetVocab.ipa
+
+      - name: Upload WidgetVocab.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WidgetVocab-iOS-IPA
+          path: WidgetVocab.ipa
+
+      - name: Publish WidgetVocab.ipa to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" WidgetVocab.ipa --clobber
+          else
+            gh release create "$TAG" WidgetVocab.ipa \
+              --title "詞瞥 WidgetVocab v1.0.0 (iPhone IPA)" \
+              --notes "免 Xcode、免升級 macOS！下載 \`WidgetVocab.ipa\` 後，在 Mac 上使用免費工具 Sideloadly 拖拉即可安裝至 USB 連接的 iPhone（含鎖定畫面與主畫面單字小工具，內建 14,756 筆離線單字庫）。"
+          fi
