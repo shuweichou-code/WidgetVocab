@@ -12,21 +12,21 @@ struct ContentView: View {
                 }
                 .tag(0)
 
-            PracticeHubView()
+            PlanACommuteView()
                 .tabItem {
-                    Label("測驗發音", systemImage: "mic.badge.plus")
+                    Label("通勤實戰", systemImage: "car.fill")
                 }
                 .tag(1)
+
+            PracticeHubView()
+                .tabItem {
+                    Label("全方位練", systemImage: "mic.badge.plus")
+                }
+                .tag(2)
 
             LibraryView()
                 .tabItem {
                     Label("單字庫", systemImage: "books.vertical.fill")
-                }
-                .tag(2)
-
-            WidgetStudioView()
-                .tabItem {
-                    Label("小工具", systemImage: "rectangle.3.group.fill")
                 }
                 .tag(3)
 

@@ -55,11 +55,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.2.0"
+          TAG="v1.3.0"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" WidgetVocab.ipa --clobber
           else
             gh release create "$TAG" WidgetVocab.ipa \
-              --title "WidgetVocab 詞瞥 v1.2.0 — 支援免費 AI 自由口說對話與隨點隨問助教 (iPhone IPA)" \
-              --notes "支援免費免綁卡 Google Gemini API（另相容 OpenRouter 免費模型、Groq 免費極速與 OpenAI），金鑰加密儲存在本機 iOS Keychain！新增 AI 實戰自由口說對話（自訂任意情境、即時文法糾正與更道地母語說法）以及字卡／文法／錯題本一鍵「問 AI 助教」功能。"
+              --title "WidgetVocab 詞瞥 v1.3.0 — 新增「通勤實戰」獨立分頁：開車免手持 × 一般互動雙模式 (iPhone IPA)" \
+              --notes "新增獨立「通勤實戰（方案 A）」分頁（預設 15 分鐘，支援 10/15/20/30 分）：一鍵切換「🚗 開車免手持（全黑防眩光單鍵盲操＋VAD 靜音自動送出＋車用藍牙方向盤鍵控制）」與「📖 一般互動（①打底設目標字＋跟讀 → ②原生 WAV 直傳免費 Gemini 音訊對話＋🔍卡詞救星＋🎯目標字自動打勾 → ③修正句肌肉記憶快刷與 SRS 自動收錄）」！"
           fi

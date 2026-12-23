@@ -39,6 +39,10 @@
 	<string>用於「開口發音練習」功能，錄製你的單字發音以檢核準確度。</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>用於辨識你的英文或日文單字發音，輔助發音連勝練習。</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

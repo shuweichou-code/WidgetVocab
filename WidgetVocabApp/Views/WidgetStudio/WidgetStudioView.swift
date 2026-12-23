@@ -25,35 +25,34 @@ struct WidgetStudioView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    // Live Lock Screen Preview
-                    lockScreenMockup
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                // Live Lock Screen Preview
+                lockScreenMockup
 
-                    // Live Home Screen Preview (Medium)
-                    homeScreenMockup
+                // Live Home Screen Preview (Medium)
+                homeScreenMockup
 
-                    // Interactive preview controls
-                    controlsCard
+                // Interactive preview controls
+                controlsCard
 
-                    // Step-by-step iPhone instructions
-                    setupGuideCard
+                // Step-by-step iPhone instructions
+                setupGuideCard
 
-                    // Sync status note
-                    appGroupStatusCard
-                }
-                .padding(18)
+                // Sync status note
+                appGroupStatusCard
             }
-            .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("小工具預覽與設定")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        previewWordIndex += 1
-                    } label: {
-                        Label("換預覽字", systemImage: "arrow.triangle.2.circlepath")
-                    }
+            .padding(18)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+        .navigationTitle("小工具預覽與設定")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    previewWordIndex += 1
+                } label: {
+                    Label("換預覽字", systemImage: "arrow.triangle.2.circlepath")
                 }
             }
         }

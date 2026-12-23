@@ -154,10 +154,17 @@ struct StatsView: View {
                                 .foregroundStyle(AITutorService.shared.isConfigured ? .green : Color(hex: "#B45309"))
                         }
                     }
+
+                    NavigationLink {
+                        WidgetStudioView()
+                            .environmentObject(appState)
+                    } label: {
+                        Label("鎖定畫面＆主畫面小工具預覽與教學", systemImage: "rectangle.3.group.fill")
+                    }
                 }
 
                 Section("關於 WidgetVocab 詞瞥") {
-                    LabeledContent("版本", value: "v1.2.0（含免費 AI 助教＋Epop 全模組）")
+                    LabeledContent("版本", value: "v1.3.0（含開車通勤方案 A＋免費 AI）")
                     LabeledContent("內建詞彙與片語", value: "14,796 筆（100% 離線）")
                     LabeledContent("收費與廣告", value: "免費・零廣告・零追蹤")
                 }

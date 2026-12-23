@@ -85,6 +85,25 @@ struct AIRoleplayResponse: Codable {
     let suggestedReplies: [String]
 }
 
+struct PlanATokoResponse: Codable {
+    let heardTranscript: String
+    let pronunciationFeedbackZh: String
+    let grammarCorrectionZh: String
+    let nativeUpgradeEn: String
+    let shouldSaveForReview: Bool
+    let partnerReplyEn: String
+    let partnerReplyZh: String
+    let usedTargetWords: [String]
+    let suggestedReplies: [String]
+}
+
+struct StuckPhraseSuggestion: Identifiable, Codable, Hashable {
+    var id: String { english }
+    let english: String
+    let toneLabel: String
+    let usageTipZh: String
+}
+
 enum AITutorError: LocalizedError {
     case missingAPIKey
     case invalidURL
@@ -261,6 +280,131 @@ final class AITutorService: ObservableObject {
         )
     }
 
+    // MARK: - Plan A (Toko Multimodal Audio + Stuck-Word Rescue)
+
+    var supportsNativeAudio: Bool {
+        provider == .gemini
+    }
+
+    func sendPlanATurn(
+        scenarioTitle: String,
+        partnerRole: String,
+        targetWords: [String],
+        history: [AIChatTurn],
+        wavData: Data?,
+        textInput: String?
+    ) async throws -> PlanATokoResponse {
+        let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !key.isEmpty else { throw AITutorError.missingAPIKey }
+
+        let targetList = targetWords.isEmpty ? "None" : targetWords.joined(separator: ", ")
+        let system = """
+        You are Toko, an encouraging 1-on-1 spoken English coach roleplaying with a Taiwanese commuter.
+        Scenario: \(scenarioTitle)
+        Your role: \(partnerRole)
+        Today's Target Words/Phrases to encourage: [\(targetList)]
+
+        Rules:
+        1. The learner may speak English, OR mix Traditional Chinese when stuck on a word (e.g. "I want to 延後 tomorrow's meeting"). Understand the Chinese naturally, gently teach the natural English expression in nativeUpgradeEn & grammarCorrectionZh, and keep the conversation flowing!
+        2. Check if the learner used any of Today's Target Words (including inflections like past tense, plural, -ing) and list matched base words in usedTargetWords.
+        3. Keep partnerReplyEn short (1-2 spoken sentences) so it's easy to listen to while driving, and occasionally weave in one unused target word naturally.
+        4. Respond ONLY with a valid JSON object (no markdown fences, no extra prose):
+        {
+          "heardTranscript": "Exact transcript of what the learner said (preserve mixed zh/en if spoken).",
+          "pronunciationFeedbackZh": "Brief Taiwan Traditional Chinese note on pronunciation, clarity, or rhythm (if audio was provided; if text-only, give brief speaking/intonation tip).",
+          "grammarCorrectionZh": "Brief Taiwan Traditional Chinese grammar or word-choice correction (or warm praise if already natural).",
+          "nativeUpgradeEn": "One crisp, natural native English sentence upgrading what the learner just tried to say.",
+          "shouldSaveForReview": true,
+          "partnerReplyEn": "Your 1-2 sentence spoken English reply continuing the roleplay.",
+          "partnerReplyZh": "Traditional Chinese translation of partnerReplyEn.",
+          "usedTargetWords": ["matched target word if any"],
+          "suggestedReplies": ["Short natural reply hint 1", "Short natural reply hint 2"]
+        }
+        """
+
+        let raw: String
+        if provider == .gemini, let wavData, !wavData.isEmpty {
+            let promptText = "Listen to the learner's attached audio reply in this roleplay and respond strictly with the JSON schema."
+            raw = try await sendGeminiWithFallback(
+                apiKey: key,
+                systemPrompt: system,
+                messages: history,
+                attachedWavData: wavData,
+                attachedPromptText: promptText
+            ).text
+        } else {
+            let userMsg = (textInput ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !userMsg.isEmpty else { throw AITutorError.emptyResponse }
+            var msgs = history
+            msgs.append(AIChatTurn(isUser: true, text: userMsg))
+            raw = try await sendChat(systemPrompt: system, messages: msgs).text
+        }
+
+        return parsePlanAJSON(raw, fallbackTranscript: textInput ?? "")
+    }
+
+    func lookupStuckPhrase(chineseQuery: String, scenarioTitle: String) async throws -> [StuckPhraseSuggestion] {
+        let system = """
+        You are an English speaking coach for Taiwanese learners.
+        Current conversation scenario: \(scenarioTitle).
+        The user is stuck and typed a Chinese phrase they want to say in English.
+        Return ONLY a valid JSON array of exactly 3 natural English options (no markdown fences):
+        [
+          {"english": "Natural casual option", "toneLabel": "口語自然", "usageTipZh": "簡短繁中用法提示"},
+          {"english": "Polite / workplace option", "toneLabel": "禮貌專業", "usageTipZh": "簡短繁中用法提示"},
+          {"english": "Native idiomatic option", "toneLabel": "母語道地", "usageTipZh": "簡短繁中用法提示"}
+        ]
+        """
+        let raw = try await sendChat(
+            systemPrompt: system,
+            messages: [AIChatTurn(isUser: true, text: "我想用英文說：\(chineseQuery)")]
+        ).text
+
+        let cleaned = stripMarkdownFences(raw)
+        if let start = cleaned.firstIndex(of: "["), let end = cleaned.lastIndex(of: "]"),
+           let data = String(cleaned[start...end]).data(using: .utf8),
+           let decoded = try? JSONDecoder().decode([StuckPhraseSuggestion].self, from: data),
+           !decoded.isEmpty {
+            return decoded
+        }
+        return [
+            StuckPhraseSuggestion(english: cleaned, toneLabel: "AI 建議", usageTipZh: "可直接點擊插入對話框")
+        ]
+    }
+
+    private func stripMarkdownFences(_ raw: String) -> String {
+        var cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if cleaned.hasPrefix("```") {
+            if let firstNewline = cleaned.firstIndex(of: "\n") {
+                cleaned = String(cleaned[cleaned.index(after: firstNewline)...])
+            }
+            if cleaned.hasSuffix("```") {
+                cleaned = String(cleaned.dropLast(3))
+            }
+        }
+        return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func parsePlanAJSON(_ raw: String, fallbackTranscript: String) -> PlanATokoResponse {
+        let cleaned = stripMarkdownFences(raw)
+        if let start = cleaned.firstIndex(of: "{"), let end = cleaned.lastIndex(of: "}"),
+           let data = String(cleaned[start...end]).data(using: .utf8),
+           let decoded = try? JSONDecoder().decode(PlanATokoResponse.self, from: data) {
+            return decoded
+        }
+        return PlanATokoResponse(
+            heardTranscript: fallbackTranscript.isEmpty ? "（語音輸入）" : fallbackTranscript,
+            pronunciationFeedbackZh: "語速自然，繼續大聲開口練習！",
+            grammarCorrectionZh: "表達清楚！",
+            nativeUpgradeEn: fallbackTranscript,
+            shouldSaveForReview: false,
+            partnerReplyEn: cleaned,
+            partnerReplyZh: "",
+            usedTargetWords: [],
+            suggestedReplies: ["Could you tell me more?", "That sounds good to me."]
+        )
+    }
+
     // MARK: - Unified Transport with Automatic Gemini Free-Model Fallback
 
     private func sendChat(systemPrompt: String, messages: [AIChatTurn]) async throws -> (text: String, usedModel: String) {
@@ -304,7 +448,9 @@ final class AITutorService: ObservableObject {
     private func sendGeminiWithFallback(
         apiKey: String,
         systemPrompt: String,
-        messages: [AIChatTurn]
+        messages: [AIChatTurn],
+        attachedWavData: Data? = nil,
+        attachedPromptText: String? = nil
     ) async throws -> (text: String, usedModel: String) {
         let preferred = modelName.trimmingCharacters(in: .whitespacesAndNewlines)
         var candidates: [String] = []
@@ -320,7 +466,9 @@ final class AITutorService: ObservableObject {
                     apiKey: apiKey,
                     model: candidate,
                     systemPrompt: systemPrompt,
-                    messages: messages
+                    messages: messages,
+                    attachedWavData: attachedWavData,
+                    attachedPromptText: attachedPromptText
                 )
                 if candidate != modelName {
                     modelName = candidate
@@ -346,17 +494,35 @@ final class AITutorService: ObservableObject {
         apiKey: String,
         model: String,
         systemPrompt: String,
-        messages: [AIChatTurn]
+        messages: [AIChatTurn],
+        attachedWavData: Data? = nil,
+        attachedPromptText: String? = nil
     ) async throws -> String {
         guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(model):generateContent") else {
             throw AITutorError.invalidURL
         }
 
-        let contents: [[String: Any]] = messages.map { turn in
+        var contents: [[String: Any]] = messages.map { turn in
             [
                 "role": turn.isUser ? "user" : "model",
                 "parts": [["text": turn.text]]
             ]
+        }
+
+        if let wavData = attachedWavData {
+            let userParts: [[String: Any]] = [
+                ["text": attachedPromptText ?? "Listen to the attached audio and reply."],
+                [
+                    "inline_data": [
+                        "mime_type": "audio/wav",
+                        "data": wavData.base64EncodedString()
+                    ]
+                ]
+            ]
+            contents.append([
+                "role": "user",
+                "parts": userParts
+            ])
         }
 
         // Clean Gemini 3+ compatible payload (no deprecated temperature/top_p/top_k fields)
@@ -369,7 +535,7 @@ final class AITutorService: ObservableObject {
 
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
-        req.timeoutInterval = 30
+        req.timeoutInterval = 40
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
