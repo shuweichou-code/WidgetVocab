@@ -42,7 +42,7 @@ enum AIProvider: String, CaseIterable, Codable, Identifiable, Sendable {
     var suggestedModels: [String] {
         switch self {
         case .gemini:
-            return ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash"]
+            return ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash-lite", "gemini-4-hydrogen"]
         case .openrouter:
             return ["openrouter/free"]
         case .groq:
@@ -109,6 +109,18 @@ enum AITutorError: LocalizedError {
     case invalidURL
     case httpError(code: Int, message: String)
     case emptyResponse
+
+    /// Only true when retrying cannot help without user changing API key/settings.
+    var isFatalAuthError: Bool {
+        switch self {
+        case .missingAPIKey:
+            return true
+        case .httpError(let code, _):
+            return code == 401 || code == 403
+        default:
+            return false
+        }
+    }
 
     var errorDescription: String? {
         switch self {
@@ -323,24 +335,40 @@ final class AITutorService: ObservableObject {
         """
 
         let raw: String
+        var resolvedFallbackText = (textInput ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+
         if provider == .gemini, let wavData, !wavData.isEmpty {
             let promptText = "Listen to the learner's attached audio reply in this roleplay and respond strictly with the JSON schema."
-            raw = try await sendGeminiWithFallback(
-                apiKey: key,
-                systemPrompt: system,
-                messages: history,
-                attachedWavData: wavData,
-                attachedPromptText: promptText
-            ).text
+            do {
+                raw = try await sendGeminiWithFallback(
+                    apiKey: key,
+                    systemPrompt: system,
+                    messages: history,
+                    attachedWavData: wavData,
+                    attachedPromptText: promptText
+                ).text
+            } catch let err as AITutorError where !err.isFatalAuthError {
+                // If multimodal WAV failed (e.g. model rejected audio), try on-device transcription fallback before failing
+                if resolvedFallbackText.isEmpty, let stt = await SentenceSpeechRecognizer.transcribeWavData(wavData, language: "en") {
+                    resolvedFallbackText = stt
+                    var msgs = history
+                    msgs.append(AIChatTurn(isUser: true, text: stt))
+                    raw = try await sendChat(systemPrompt: system, messages: msgs).text
+                } else {
+                    throw err
+                }
+            }
         } else {
-            let userMsg = (textInput ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !userMsg.isEmpty else { throw AITutorError.emptyResponse }
+            if resolvedFallbackText.isEmpty, let wavData, !wavData.isEmpty {
+                resolvedFallbackText = await SentenceSpeechRecognizer.transcribeWavData(wavData, language: "en") ?? ""
+            }
+            guard !resolvedFallbackText.isEmpty else { throw AITutorError.emptyResponse }
             var msgs = history
-            msgs.append(AIChatTurn(isUser: true, text: userMsg))
+            msgs.append(AIChatTurn(isUser: true, text: resolvedFallbackText))
             raw = try await sendChat(systemPrompt: system, messages: msgs).text
         }
 
-        return parsePlanAJSON(raw, fallbackTranscript: textInput ?? "")
+        return parsePlanAJSON(raw, fallbackTranscript: resolvedFallbackText)
     }
 
     func lookupStuckPhrase(chineseQuery: String, scenarioTitle: String) async throws -> [StuckPhraseSuggestion] {
@@ -405,7 +433,7 @@ final class AITutorService: ObservableObject {
         )
     }
 
-    // MARK: - Unified Transport with Automatic Gemini Free-Model Fallback
+    // MARK: - Unified Transport with Automatic Gemini Free-Model Fallback & Transient Retry
 
     private func sendChat(systemPrompt: String, messages: [AIChatTurn]) async throws -> (text: String, usedModel: String) {
         let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -460,34 +488,133 @@ final class AITutorService: ObservableObject {
         }
 
         var lastError: Error = AITutorError.emptyResponse
+        var networkRetriesRemaining = 2
+
         for candidate in candidates {
-            do {
-                let text = try await callGeminiOnce(
-                    apiKey: apiKey,
-                    model: candidate,
-                    systemPrompt: systemPrompt,
-                    messages: messages,
-                    attachedWavData: attachedWavData,
-                    attachedPromptText: attachedPromptText
-                )
-                if candidate != modelName {
-                    modelName = candidate
+            var attempt = 0
+            while attempt < 2 {
+                attempt += 1
+                do {
+                    let text = try await callGeminiOnce(
+                        apiKey: apiKey,
+                        model: candidate,
+                        systemPrompt: systemPrompt,
+                        messages: messages,
+                        attachedWavData: attachedWavData,
+                        attachedPromptText: attachedPromptText
+                    )
+                    if candidate != modelName {
+                        modelName = candidate
+                    }
+                    return (text, candidate)
+                } catch let err as AITutorError {
+                    lastError = err
+                    if err.isFatalAuthError {
+                        throw err
+                    }
+                    switch err {
+                    case .httpError(let code, _) where code == 429 || code == 500 || code == 502 || code == 503 || code == 504 || code == 408:
+                        if attempt == 1 {
+                            try? await Task.sleep(nanoseconds: 900_000_000)
+                        }
+                        break // Move to next fallback model on next outer iteration if second attempt fails
+                    case .httpError(let code, _) where code == 404 || code == 400:
+                        attempt = 2 // Immediately try next fallback model
+                    case .emptyResponse:
+                        if attempt == 1 {
+                            try? await Task.sleep(nanoseconds: 600_000_000)
+                        }
+                    default:
+                        throw err
+                    }
+                } catch let urlError as URLError where urlError.code != .cancelled {
+                    // Cellular tower handoff / brief driving signal drop: retry transparently!
+                    lastError = urlError
+                    if networkRetriesRemaining > 0 {
+                        networkRetriesRemaining -= 1
+                        let waitNs: UInt64 = (networkRetriesRemaining == 1) ? 1_200_000_000 : 2_000_000_000
+                        try? await Task.sleep(nanoseconds: waitNs)
+                        continue
+                    }
+                    throw urlError
+                } catch {
+                    lastError = error
+                    throw error
                 }
-                return (text, candidate)
-            } catch let err as AITutorError {
-                lastError = err
-                switch err {
-                case .httpError(let code, _) where code == 404 || code == 429 || code == 503:
-                    continue // Try next free Gemini model automatically
-                default:
-                    throw err
-                }
-            } catch {
-                lastError = error
-                throw error
             }
         }
         throw lastError
+    }
+
+    /// Normalizes conversation history for Gemini `generateContent`:
+    /// 1. Drops empty turns (Gemini returns HTTP 400 on empty text parts).
+    /// 2. Ensures `contents` ALWAYS starts with role `"user"` (prepends a brief starter turn if history starts with `"model"`).
+    /// 3. Merges consecutive same-role turns so roles strictly alternate `user -> model -> user`.
+    private func buildNormalizedGeminiContents(
+        messages: [AIChatTurn],
+        attachedWavData: Data?,
+        attachedPromptText: String?
+    ) -> [[String: Any]] {
+        var contents: [[String: Any]] = []
+
+        for turn in messages {
+            let trimmed = turn.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { continue }
+            let role = turn.isUser ? "user" : "model"
+
+            if contents.isEmpty && role == "model" {
+                contents.append([
+                    "role": "user",
+                    "parts": [["text": "Let's start the roleplay conversation."]]
+                ])
+            }
+
+            if var last = contents.last, (last["role"] as? String) == role,
+               var parts = last["parts"] as? [[String: Any]] {
+                parts.append(["text": trimmed])
+                last["parts"] = parts
+                contents[contents.count - 1] = last
+            } else {
+                contents.append([
+                    "role": role,
+                    "parts": [["text": trimmed]]
+                ])
+            }
+        }
+
+        if let wavData = attachedWavData, !wavData.isEmpty {
+            let userParts: [[String: Any]] = [
+                ["text": attachedPromptText ?? "Listen to the attached audio and reply."],
+                [
+                    "inlineData": [
+                        "mimeType": "audio/wav",
+                        "data": wavData.base64EncodedString()
+                    ]
+                ]
+            ]
+
+            if var last = contents.last, (last["role"] as? String) == "user",
+               var parts = last["parts"] as? [[String: Any]] {
+                parts.append(contentsOf: userParts)
+                last["parts"] = parts
+                contents[contents.count - 1] = last
+            } else {
+                contents.append([
+                    "role": "user",
+                    "parts": userParts
+                ])
+            }
+        }
+
+        // Gemini 3.5+ rejects requests whose last non-empty turn is role "model"
+        if let lastRole = contents.last?["role"] as? String, lastRole == "model" {
+            contents.append([
+                "role": "user",
+                "parts": [["text": "Please continue."]]
+            ])
+        }
+
+        return contents
     }
 
     private func callGeminiOnce(
@@ -502,32 +629,16 @@ final class AITutorService: ObservableObject {
             throw AITutorError.invalidURL
         }
 
-        var contents: [[String: Any]] = messages.map { turn in
-            [
-                "role": turn.isUser ? "user" : "model",
-                "parts": [["text": turn.text]]
-            ]
-        }
+        let contents = buildNormalizedGeminiContents(
+            messages: messages,
+            attachedWavData: attachedWavData,
+            attachedPromptText: attachedPromptText
+        )
+        guard !contents.isEmpty else { throw AITutorError.emptyResponse }
 
-        if let wavData = attachedWavData {
-            let userParts: [[String: Any]] = [
-                ["text": attachedPromptText ?? "Listen to the attached audio and reply."],
-                [
-                    "inline_data": [
-                        "mime_type": "audio/wav",
-                        "data": wavData.base64EncodedString()
-                    ]
-                ]
-            ]
-            contents.append([
-                "role": "user",
-                "parts": userParts
-            ])
-        }
-
-        // Clean Gemini 3+ compatible payload (no deprecated temperature/top_p/top_k fields)
+        // Clean Gemini 3+ REST payload (official camelCase keys, no deprecated sampling params)
         let body: [String: Any] = [
-            "system_instruction": [
+            "systemInstruction": [
                 "parts": [["text": systemPrompt]]
             ],
             "contents": contents
@@ -535,7 +646,7 @@ final class AITutorService: ObservableObject {
 
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
-        req.timeoutInterval = 40
+        req.timeoutInterval = 28
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -574,9 +685,11 @@ final class AITutorService: ObservableObject {
             ["role": "system", "content": systemPrompt]
         ]
         for turn in messages {
+            let trimmed = turn.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { continue }
             payloadMessages.append([
                 "role": turn.isUser ? "user" : "assistant",
-                "content": turn.text
+                "content": trimmed
             ])
         }
 
@@ -587,7 +700,7 @@ final class AITutorService: ObservableObject {
 
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
-        req.timeoutInterval = 30
+        req.timeoutInterval = 28
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         for (k, v) in extraHeaders {
@@ -595,23 +708,41 @@ final class AITutorService: ObservableObject {
         }
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        let (data, response) = try await URLSession.shared.data(for: req)
-        let httpCode = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(httpCode) else {
-            let msg = extractErrorMessage(from: data)
-            throw AITutorError.httpError(code: httpCode, message: msg)
-        }
+        var lastError: Error = AITutorError.emptyResponse
+        for attempt in 1...2 {
+            do {
+                let (data, response) = try await URLSession.shared.data(for: req)
+                let httpCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+                guard (200..<300).contains(httpCode) else {
+                    let msg = extractErrorMessage(from: data)
+                    let err = AITutorError.httpError(code: httpCode, message: msg)
+                    if (httpCode == 429 || httpCode >= 500) && attempt == 1 {
+                        lastError = err
+                        try? await Task.sleep(nanoseconds: 1_200_000_000)
+                        continue
+                    }
+                    throw err
+                }
 
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let choices = json["choices"] as? [[String: Any]],
-              let first = choices.first,
-              let msg = first["message"] as? [String: Any],
-              let content = msg["content"] as? String else {
-            throw AITutorError.emptyResponse
+                guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let choices = json["choices"] as? [[String: Any]],
+                      let first = choices.first,
+                      let msg = first["message"] as? [String: Any],
+                      let content = msg["content"] as? String else {
+                    throw AITutorError.emptyResponse
+                }
+                let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { throw AITutorError.emptyResponse }
+                return trimmed
+            } catch let urlError as URLError where urlError.code != .cancelled && attempt == 1 {
+                lastError = urlError
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                continue
+            } catch {
+                throw error
+            }
         }
-        let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { throw AITutorError.emptyResponse }
-        return trimmed
+        throw lastError
     }
 
     private func extractErrorMessage(from data: Data) -> String {

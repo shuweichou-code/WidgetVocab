@@ -225,6 +225,9 @@ final class PlanASessionEngine: ObservableObject {
     private weak var appStateRef: AppState?
     private var hasAutoMovedToSpeaking = false
     private var hasAutoMovedToReview = false
+    private var lastErrorWasFatalAuth = false
+    private var lastAudioTransitionAt: Date = .distantPast
+    private var lastSubmitTapAt: Date = .distantPast
 
     var currentWarmupWord: VocabWord? {
         guard warmupIndex < warmupPool.count else { return nil }
@@ -476,6 +479,8 @@ final class PlanASessionEngine: ObservableObject {
         guard !isSendingTurn else { return }
         isSendingTurn = true
         lastError = nil
+        lastErrorWasFatalAuth = false
+        defer { isSendingTurn = false }
 
         let targetStrings = targetWords.map { $0.word.word }
         let historySnapshot = apiHistory
@@ -546,11 +551,17 @@ final class PlanASessionEngine: ObservableObject {
             if uiMode == .interactive {
                 SpeechService.shared.speak(response.partnerReplyEn, language: "en")
             }
+        } catch is CancellationError {
+            return
+        } catch let urlErr as URLError where urlErr.code == .cancelled {
+            return
+        } catch let tutorErr as AITutorError {
+            lastErrorWasFatalAuth = tutorErr.isFatalAuthError
+            lastError = tutorErr.localizedDescription
         } catch {
+            lastErrorWasFatalAuth = false
             lastError = error.localizedDescription
         }
-
-        isSendingTurn = false
     }
 
     private func evaluateTargetWordHits(transcript: String, aiReported: [String]) -> [String] {
@@ -650,8 +661,14 @@ final class PlanASessionEngine: ObservableObject {
         CommuteRemoteController.shared.activate(
             title: "\(stage.shortTitle) · \(selectedTopic.title)",
             subtitle: targetSummaryText,
-            onPrimary: { [weak self] in
+            onToggle: { [weak self] in
                 self?.handleDrivingPrimaryTap()
+            },
+            onPlay: { [weak self] in
+                self?.handleBluetoothPlayCommand()
+            },
+            onPause: { [weak self] in
+                self?.handleBluetoothPauseCommand()
             },
             onNext: { [weak self] in
                 self?.handleDrivingNextAction()
@@ -660,6 +677,44 @@ final class PlanASessionEngine: ObservableObject {
                 self?.handleDrivingSlowRepeat()
             }
         )
+    }
+
+    private func handleBluetoothPlayCommand() {
+        // Play command should ONLY start or resume — never pause an already-active conversation!
+        if !isSessionRunning {
+            startSession()
+        } else if drivingStatus == .paused {
+            drivingStatus = .idle
+            startDrivingLoopForCurrentStage()
+        } else if drivingStatus == .completed {
+            startSession()
+        }
+    }
+
+    private func handleBluetoothPauseCommand() {
+        // Car Bluetooth head units frequently emit an automatic AVRCP pauseCommand
+        // when switching between HFP mic recording and A2DP TTS playback.
+        // Ignore spurious pause events right after audio transitions or during AI analysis.
+        guard isSessionRunning else { return }
+        if drivingStatus == .thinking {
+            return
+        }
+        if Date().timeIntervalSince(lastAudioTransitionAt) < 3.0 {
+            return
+        }
+        if drivingStatus == .speakingPrompt || drivingStatus == .listening {
+            pauseDrivingSession()
+        }
+    }
+
+    private func pauseDrivingSession() {
+        drivingTask?.cancel()
+        drivingTask = nil
+        SpeechService.shared.stop()
+        wavRecorder.stopRecording(deliverAutoCallback: false)
+        drivingStatus = .paused
+        drivingHeadline = "已暫停通勤練習"
+        drivingSubheadline = "點螢幕下方任一處或按方向盤播放鍵即可繼續"
     }
 
     private var targetSummaryText: String {
@@ -675,7 +730,7 @@ final class PlanASessionEngine: ObservableObject {
         )
     }
 
-    /// Single Giant Blind-Tap Button (and Steering Wheel Play/Pause button) handler.
+    /// Single Giant Blind-Tap Button (and Steering Wheel Toggle Play/Pause button) handler.
     func handleDrivingPrimaryTap() {
         if !isSessionRunning {
             startSession()
@@ -685,21 +740,22 @@ final class PlanASessionEngine: ObservableObject {
         switch drivingStatus {
         case .listening:
             // Driver tapped early -> finish recording & submit right away!
+            lastSubmitTapAt = Date()
+            lastAudioTransitionAt = Date()
             wavRecorder.stopRecording(deliverAutoCallback: true)
         case .paused:
             drivingStatus = .idle
             startDrivingLoopForCurrentStage()
         case .completed:
             startSession()
-        case .speakingPrompt, .thinking, .idle:
-            // Pause hands-free loop safely
-            drivingTask?.cancel()
-            drivingTask = nil
-            SpeechService.shared.stop()
-            wavRecorder.stopRecording(deliverAutoCallback: false)
-            drivingStatus = .paused
-            drivingHeadline = "已暫停通勤練習"
-            drivingSubheadline = "點螢幕下方任一處或按方向盤播放鍵即可繼續"
+        case .thinking:
+            // Ignore accidental double-tap immediately after tapping to submit recording
+            if Date().timeIntervalSince(lastSubmitTapAt) < 1.8 {
+                return
+            }
+            pauseDrivingSession()
+        case .speakingPrompt, .idle:
+            pauseDrivingSession()
         }
     }
 
@@ -752,6 +808,7 @@ final class PlanASessionEngine: ObservableObject {
         drivingStatus = .speakingPrompt
         drivingHeadline = "階段 ① 打底：挑選今日 2 個目標字"
         drivingSubheadline = "聽完例句，聽到提示音後大聲跟讀一次"
+        lastAudioTransitionAt = Date()
         await SpeechService.shared.speakAsync("第一階段打底開始。我會唸出兩個實用表達，請在提示音後大聲跟我唸一次。", language: "zh")
 
         while !Task.isCancelled && stage == .warmup && targetWords.count < 2 {
@@ -761,6 +818,7 @@ final class PlanASessionEngine: ObservableObject {
             drivingSubheadline = "\(word.shortMeaning)\n\(word.exampleEn)"
             lastSpokenSentenceEn = word.exampleEn.isEmpty ? word.word : word.exampleEn
 
+            lastAudioTransitionAt = Date()
             await SpeechService.shared.speakAsync(word.word, language: "en", slow: false)
             if Task.isCancelled { return }
             await SpeechService.shared.speakAsync(word.shortMeaning, language: "zh")
@@ -770,10 +828,15 @@ final class PlanASessionEngine: ObservableObject {
                 if Task.isCancelled { return }
             }
 
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            if Task.isCancelled { return }
+
             // Record quick shadow repeat with VAD
             drivingStatus = .listening
             drivingSubheadline = "🎤 請大聲跟讀：「\(word.word)」"
+            lastAudioTransitionAt = Date()
             _ = await captureAudioWithVAD()
+            lastAudioTransitionAt = Date()
             if Task.isCancelled { return }
 
             if !isTargetWord(word.id) {
@@ -783,6 +846,8 @@ final class PlanASessionEngine: ObservableObject {
             }
             updateNowPlayingInfo()
 
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            if Task.isCancelled { return }
             await SpeechService.shared.speakAsync("很好！已將 \(word.word) 設為今日目標字。", language: "zh")
             nextWarmupWord()
         }
@@ -805,27 +870,38 @@ final class PlanASessionEngine: ObservableObject {
             return
         }
 
-        // Speak the opening line on entry
+        // Speak the latest partner line on entry so driver knows what to answer
         if let lastPartner = turns.last(where: { $0.isPartner }) {
             drivingStatus = .speakingPrompt
             drivingHeadline = lastPartner.textEn
             drivingSubheadline = lastPartner.textZh
             lastSpokenSentenceEn = lastPartner.textEn
+            lastAudioTransitionAt = Date()
             await SpeechService.shared.speakAsync(lastPartner.textEn, language: "en")
+            if Task.isCancelled { return }
         }
 
+        var consecutiveErrors = 0
+
         while !Task.isCancelled && stage == .speaking {
-            // Listen for driver's reply with automatic silence detection
+            // Brief settle pause so car speakers finish echoing before opening mic
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            if Task.isCancelled { return }
+
+            // Listen for driver's reply with adaptive car-cabin silence detection (VAD)
             drivingStatus = .listening
-            drivingSubheadline = "🎤 請直接開口回覆（卡詞可以直接夾雜中文！講完停頓自動送出）"
+            drivingSubheadline = "🎤 請直接開口回覆（卡詞可以直接夾雜中文！講完停頓約 1.6 秒自動送出）"
+            lastAudioTransitionAt = Date()
 
             let wavData = await captureAudioWithVAD()
+            lastAudioTransitionAt = Date()
             if Task.isCancelled { return }
 
             guard let wavData, wavData.count > 4000 else {
                 drivingStatus = .speakingPrompt
-                drivingSubheadline = "沒聽到聲音，點螢幕或按方向盤繼續，或稍後再說一次"
-                await SpeechService.shared.speakAsync("沒關係，等你準備好再說一次。", language: "zh")
+                drivingSubheadline = "沒聽到聲音，等你準備好直接開口就可以囉"
+                lastAudioTransitionAt = Date()
+                await SpeechService.shared.speakAsync("沒關係，準備好直接說就可以。", language: "zh")
                 continue
             }
 
@@ -837,15 +913,45 @@ final class PlanASessionEngine: ObservableObject {
             if Task.isCancelled { return }
 
             if let err = lastError {
-                drivingStatus = .paused
-                drivingHeadline = "連線暫時中斷"
+                // Only pause permanently for invalid/missing API Key
+                if lastErrorWasFatalAuth {
+                    drivingStatus = .paused
+                    drivingHeadline = "API Key 設定異常"
+                    drivingSubheadline = err
+                    lastAudioTransitionAt = Date()
+                    await SpeechService.shared.speakAsync("API 金鑰好像有問題，已先為你暫停，停好車後再檢查設定。", language: "zh")
+                    return
+                }
+
+                consecutiveErrors += 1
+                if consecutiveErrors >= 4 {
+                    drivingStatus = .paused
+                    drivingHeadline = "網路訊號持續中斷"
+                    drivingSubheadline = err
+                    lastAudioTransitionAt = Date()
+                    await SpeechService.shared.speakAsync("目前網路訊號持續不通，已先為你暫停，有訊號時點一下就能繼續。", language: "zh")
+                    return
+                }
+
+                // Self-healing hands-free recovery: announce gently & loop right back to listening!
+                drivingStatus = .speakingPrompt
+                drivingHeadline = "訊號稍微不穩，自動重試中"
                 drivingSubheadline = err
-                await SpeechService.shared.speakAsync("目前網路或金鑰有點問題，已為你暫停。", language: "zh")
-                return
+                lastAudioTransitionAt = Date()
+                await SpeechService.shared.speakAsync("剛剛訊號稍微不穩，沒關係，請再說一次。", language: "zh")
+                continue
             }
+
+            consecutiveErrors = 0
+
+            // Brief settle pause before playback so Bluetooth transitions smoothly
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            if Task.isCancelled { return }
 
             if let latest = turns.last(where: { $0.isPartner }) {
                 drivingStatus = .speakingPrompt
+                lastAudioTransitionAt = Date()
+
                 if !latest.matchedTargets.isEmpty {
                     let hit = latest.matchedTargets.joined(separator: "、")
                     await SpeechService.shared.speakAsync("太棒了！你成功用出目標字 \(hit)，獲得二十分！", language: "zh")
@@ -853,10 +959,12 @@ final class PlanASessionEngine: ObservableObject {
                 }
 
                 // Speak concise native upgrade tip before continuing the roleplay
-                if let upgrade = latest.nativeUpgradeEn, !upgrade.isEmpty {
+                if let upgrade = latest.nativeUpgradeEn?.trimmingCharacters(in: .whitespacesAndNewlines),
+                   !upgrade.isEmpty,
+                   upgrade.lowercased() != latest.textEn.lowercased() {
                     drivingHeadline = "✨ \(upgrade)"
                     drivingSubheadline = latest.grammarCorrectionZh ?? ""
-                    await SpeechService.shared.speakAsync("母語者更常說：", language: "zh")
+                    await SpeechService.shared.speakAsync("更道地的說法是：", language: "zh")
                     if Task.isCancelled { return }
                     await SpeechService.shared.speakAsync(upgrade, language: "en", slow: false)
                     if Task.isCancelled { return }
@@ -865,7 +973,9 @@ final class PlanASessionEngine: ObservableObject {
                 drivingHeadline = latest.textEn
                 drivingSubheadline = latest.textZh
                 lastSpokenSentenceEn = latest.textEn
+                lastAudioTransitionAt = Date()
                 await SpeechService.shared.speakAsync(latest.textEn, language: "en", slow: false)
+                if Task.isCancelled { return }
             }
         }
     }
@@ -875,6 +985,7 @@ final class PlanASessionEngine: ObservableObject {
         drivingStatus = .speakingPrompt
         drivingHeadline = "階段 ③ 最後 2 分鐘肌肉記憶快刷"
         drivingSubheadline = "聽完母語升級句，跟著大聲唸一次"
+        lastAudioTransitionAt = Date()
         await SpeechService.shared.speakAsync("進入最後兩分鐘，修正句肌肉記憶快刷！請大聲跟我複誦剛剛升級的句子。", language: "zh")
 
         for idx in corrections.indices {
@@ -887,14 +998,20 @@ final class PlanASessionEngine: ObservableObject {
             drivingSubheadline = "❌ 原句：\(item.originalUserEn)\n\(item.reasonZh)"
             lastSpokenSentenceEn = item.nativeUpgradeEn
 
+            lastAudioTransitionAt = Date()
             await SpeechService.shared.speakAsync("更自然的說法是：", language: "zh")
             if Task.isCancelled { return }
             await SpeechService.shared.speakAsync(item.nativeUpgradeEn, language: "en", slow: false)
             if Task.isCancelled { return }
 
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            if Task.isCancelled { return }
+
             drivingStatus = .listening
             drivingSubheadline = "🎤 請大聲跟讀一次！"
+            lastAudioTransitionAt = Date()
             _ = await captureAudioWithVAD()
+            lastAudioTransitionAt = Date()
             if Task.isCancelled { return }
 
             markReviewPracticed(id: item.id, score: 90)
@@ -908,9 +1025,22 @@ final class PlanASessionEngine: ObservableObject {
     }
 
     private func captureAudioWithVAD() async -> Data? {
-        await withCheckedContinuation { continuation in
-            wavRecorder.startRecording(autoStopOnSilence: true, playCueBeep: true) { data in
-                continuation.resume(returning: data)
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                var resumed = false
+                if Task.isCancelled {
+                    continuation.resume(returning: nil)
+                    return
+                }
+                wavRecorder.startRecording(autoStopOnSilence: true, playCueBeep: true) { data in
+                    guard !resumed else { return }
+                    resumed = true
+                    continuation.resume(returning: data)
+                }
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                self?.wavRecorder.stopRecording(deliverAutoCallback: false)
             }
         }
     }

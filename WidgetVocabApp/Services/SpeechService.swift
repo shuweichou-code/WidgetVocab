@@ -8,7 +8,8 @@ final class SpeechService: NSObject, ObservableObject {
     @Published var isSpeaking = false
 
     private let synthesizer = AVSpeechSynthesizer()
-    private var finishContinuations: [CheckedContinuation<Void, Never>] = []
+    private var continuations: [ObjectIdentifier: CheckedContinuation<Void, Never>] = [:]
+    private var watchdogTasks: [ObjectIdentifier: Task<Void, Never>] = [:]
 
     private override init() {
         super.init()
@@ -23,6 +24,7 @@ final class SpeechService: NSObject, ObservableObject {
 
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
+            resumeAllContinuations()
         }
 
         let utterance = makeUtterance(text: cleaned, language: language, slow: slow)
@@ -31,10 +33,11 @@ final class SpeechService: NSObject, ObservableObject {
     }
 
     /// Async variant used by Driving Hands-Free Mode to wait cleanly until TTS finishes
-    /// before opening the car microphone.
+    /// before opening the car microphone. Tracks each utterance individually so cancelling
+    /// a prior utterance never prematurely resumes a new one, and includes a safety timeout.
     func speakAsync(_ text: String, language: String = "en", slow: Bool? = nil) async {
         let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleaned.isEmpty else { return }
+        guard !cleaned.isEmpty, !Task.isCancelled else { return }
 
         configurePlaybackSession()
 
@@ -43,11 +46,31 @@ final class SpeechService: NSObject, ObservableObject {
             resumeAllContinuations()
         }
 
-        await withCheckedContinuation { continuation in
-            finishContinuations.append(continuation)
-            let utterance = makeUtterance(text: cleaned, language: language, slow: slow)
-            isSpeaking = true
-            synthesizer.speak(utterance)
+        let utterance = makeUtterance(text: cleaned, language: language, slow: slow)
+        let key = ObjectIdentifier(utterance)
+
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                if Task.isCancelled {
+                    continuation.resume()
+                    return
+                }
+                continuations[key] = continuation
+                isSpeaking = true
+                synthesizer.speak(utterance)
+
+                // Safety watchdog so a dropped iOS Bluetooth callback can never freeze the loop
+                let maxSeconds = max(9.0, Double(cleaned.count) * 0.25 + 6.0)
+                watchdogTasks[key] = Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: UInt64(maxSeconds * 1_000_000_000))
+                    guard let self else { return }
+                    self.resumeContinuation(for: key)
+                }
+            }
+        } onCancel: {
+            Task { @MainActor in
+                SpeechService.shared.stop()
+            }
         }
     }
 
@@ -63,10 +86,10 @@ final class SpeechService: NSObject, ObservableObject {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(
             .playAndRecord,
-            mode: .spokenAudio,
-            options: [.allowBluetooth, .allowBluetoothA2DP, .defaultToSpeaker, .duckOthers]
+            mode: .default,
+            options: [.allowBluetooth, .allowBluetoothA2DP, .defaultToSpeaker]
         )
-        try? session.setActive(true, options: .notifyOthersOnDeactivation)
+        try? session.setActive(true)
     }
 
     private func makeUtterance(text: String, language: String, slow: Bool?) -> AVSpeechUtterance {
@@ -86,13 +109,28 @@ final class SpeechService: NSObject, ObservableObject {
         let useSlow = slow ?? SharedStore.shared.speechSlowMode
         utterance.rate = useSlow ? 0.36 : (language == "zh" ? 0.51 : 0.48)
         utterance.pitchMultiplier = 1.0
-        utterance.preUtteranceDelay = 0.04
+        utterance.preUtteranceDelay = 0.05
         return utterance
     }
 
+    private func resumeContinuation(for key: ObjectIdentifier) {
+        watchdogTasks.removeValue(forKey: key)?.cancel()
+        if let cont = continuations.removeValue(forKey: key) {
+            if continuations.isEmpty {
+                isSpeaking = false
+            }
+            cont.resume()
+        }
+    }
+
     private func resumeAllContinuations() {
-        let pending = finishContinuations
-        finishContinuations.removeAll()
+        let pendingTasks = watchdogTasks.values
+        watchdogTasks.removeAll()
+        for t in pendingTasks { t.cancel() }
+
+        let pending = Array(continuations.values)
+        continuations.removeAll()
+        isSpeaking = false
         for cont in pending {
             cont.resume()
         }
@@ -101,16 +139,16 @@ final class SpeechService: NSObject, ObservableObject {
 
 extension SpeechService: AVSpeechSynthesizerDelegate {
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        let key = ObjectIdentifier(utterance)
         Task { @MainActor in
-            self.isSpeaking = false
-            self.resumeAllContinuations()
+            self.resumeContinuation(for: key)
         }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        let key = ObjectIdentifier(utterance)
         Task { @MainActor in
-            self.isSpeaking = false
-            self.resumeAllContinuations()
+            self.resumeContinuation(for: key)
         }
     }
 }

@@ -21,12 +21,16 @@ final class WavAudioRecorder: NSObject, ObservableObject {
     private var autoStopEnabled = false
     private var onAutoComplete: ((Data?) -> Void)?
 
-    // Tuning for car cabin noise vs. voice
-    private let speechThresholdDB: Float = -35.0
-    private let silenceThresholdDB: Float = -42.0
-    private let silenceHoldSeconds: TimeInterval = 1.8
-    private let maxNoSpeechTimeout: TimeInterval = 9.0
-    private let maxRecordingDuration: TimeInterval = 28.0
+    // Adaptive VAD tuning for car cabin road/engine noise vs. human voice
+    private let baseSpeechThresholdDB: Float = -35.0
+    private let baseSilenceThresholdDB: Float = -42.0
+    private let silenceHoldSeconds: TimeInterval = 1.6
+    private let maxNoSpeechTimeout: TimeInterval = 10.0
+    private let maxRecordingDuration: TimeInterval = 22.0
+
+    private var calibrationSamples: [Float] = []
+    private var dynamicSpeechThresholdDB: Float = -35.0
+    private var dynamicSilenceThresholdDB: Float = -42.0
 
     func startRecording(
         autoStopOnSilence: Bool = false,
@@ -45,7 +49,9 @@ final class WavAudioRecorder: NSObject, ObservableObject {
                 guard let self else { return }
                 guard granted else {
                     self.errorMessage = "請至 iPhone「設定 → WidgetVocab」開啟麥克風權限。"
-                    onAutoComplete?(nil)
+                    let cb = self.onAutoComplete
+                    self.onAutoComplete = nil
+                    cb?(nil)
                     return
                 }
                 self.beginCapture(playCueBeep: playCueBeep)
@@ -61,7 +67,7 @@ final class WavAudioRecorder: NSObject, ObservableObject {
                 mode: .default,
                 options: [.allowBluetooth, .allowBluetoothA2DP, .defaultToSpeaker]
             )
-            try session.setActive(true, options: .notifyOthersOnDeactivation)
+            try session.setActive(true)
 
             if playCueBeep {
                 AudioServicesPlaySystemSound(1113) // Soft start-recording cue
@@ -86,7 +92,9 @@ final class WavAudioRecorder: NSObject, ObservableObject {
             rec.prepareToRecord()
             guard rec.record() else {
                 errorMessage = "無法啟動麥克風錄音。"
-                onAutoComplete?(nil)
+                let cb = onAutoComplete
+                onAutoComplete = nil
+                cb?(nil)
                 return
             }
 
@@ -97,6 +105,9 @@ final class WavAudioRecorder: NSObject, ObservableObject {
             self.lastSpeechAt = nil
             self.recordingSeconds = 0
             self.audioLevel = 0
+            self.calibrationSamples = []
+            self.dynamicSpeechThresholdDB = baseSpeechThresholdDB
+            self.dynamicSilenceThresholdDB = baseSilenceThresholdDB
 
             meterTimer?.invalidate()
             meterTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
@@ -106,7 +117,9 @@ final class WavAudioRecorder: NSObject, ObservableObject {
             }
         } catch {
             errorMessage = "麥克風啟動失敗：\(error.localizedDescription)"
-            onAutoComplete?(nil)
+            let cb = onAutoComplete
+            onAutoComplete = nil
+            cb?(nil)
         }
     }
 
@@ -121,11 +134,21 @@ final class WavAudioRecorder: NSObject, ObservableObject {
         let elapsed = now.timeIntervalSince(startedAt)
         recordingSeconds = elapsed
 
-        if power > speechThresholdDB {
-            hasDetectedSpeech = true
-            lastSpeechAt = now
-        } else if power > silenceThresholdDB && hasDetectedSpeech {
-            lastSpeechAt = now
+        // Calibrate cabin ambient noise floor during the first 0.35s (skip the cue beep spike)
+        if elapsed >= 0.15 && elapsed <= 0.45 && calibrationSamples.count < 3 {
+            calibrationSamples.append(power)
+            let ambient = calibrationSamples.reduce(0, +) / Float(calibrationSamples.count)
+            dynamicSpeechThresholdDB = min(-16.0, max(baseSpeechThresholdDB, ambient + 8.5))
+            dynamicSilenceThresholdDB = min(-20.0, max(baseSilenceThresholdDB, ambient + 4.0))
+        }
+
+        if elapsed >= 0.25 {
+            if power > dynamicSpeechThresholdDB {
+                hasDetectedSpeech = true
+                lastSpeechAt = now
+            } else if power > dynamicSilenceThresholdDB && hasDetectedSpeech {
+                lastSpeechAt = now
+            }
         }
 
         if autoStopEnabled {
@@ -139,7 +162,8 @@ final class WavAudioRecorder: NSObject, ObservableObject {
             }
             if !hasDetectedSpeech && elapsed >= maxNoSpeechTimeout {
                 let cb = onAutoComplete
-                stopRecording(deliverAutoCallback: false)
+                onAutoComplete = nil
+                _ = stopAndFetchWavData()
                 cb?(nil)
                 return
             }
@@ -167,8 +191,11 @@ final class WavAudioRecorder: NSObject, ObservableObject {
         let cb = onAutoComplete
         onAutoComplete = nil
         let data = stopAndFetchWavData()
+        // Always resolve the callback (passing nil on cancel) so async continuations never leak!
         if deliverAutoCallback {
             cb?(data)
+        } else {
+            cb?(nil)
         }
     }
 

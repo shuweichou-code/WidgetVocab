@@ -8,7 +8,9 @@ final class CommuteRemoteController {
     static let shared = CommuteRemoteController()
 
     private var isActive = false
-    private var onPrimaryAction: (() -> Void)?
+    private var onToggleAction: (() -> Void)?
+    private var onPlayAction: (() -> Void)?
+    private var onPauseAction: (() -> Void)?
     private var onNextAction: (() -> Void)?
     private var onPreviousAction: (() -> Void)?
 
@@ -17,11 +19,15 @@ final class CommuteRemoteController {
     func activate(
         title: String,
         subtitle: String,
-        onPrimary: @escaping () -> Void,
+        onToggle: @escaping () -> Void,
+        onPlay: @escaping () -> Void,
+        onPause: @escaping () -> Void,
         onNext: @escaping () -> Void,
         onPrevious: @escaping () -> Void
     ) {
-        self.onPrimaryAction = onPrimary
+        self.onToggleAction = onToggle
+        self.onPlayAction = onPlay
+        self.onPauseAction = onPause
         self.onNextAction = onNext
         self.onPreviousAction = onPrevious
 
@@ -34,15 +40,15 @@ final class CommuteRemoteController {
             center.previousTrackCommand.isEnabled = true
 
             center.togglePlayPauseCommand.addTarget { [weak self] _ in
-                Task { @MainActor in self?.onPrimaryAction?() }
+                Task { @MainActor in self?.onToggleAction?() }
                 return .success
             }
             center.playCommand.addTarget { [weak self] _ in
-                Task { @MainActor in self?.onPrimaryAction?() }
+                Task { @MainActor in self?.onPlayAction?() }
                 return .success
             }
             center.pauseCommand.addTarget { [weak self] _ in
-                Task { @MainActor in self?.onPrimaryAction?() }
+                Task { @MainActor in self?.onPauseAction?() }
                 return .success
             }
             center.nextTrackCommand.addTarget { [weak self] _ in
@@ -79,7 +85,9 @@ final class CommuteRemoteController {
         center.nextTrackCommand.removeTarget(nil)
         center.previousTrackCommand.removeTarget(nil)
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
-        onPrimaryAction = nil
+        onToggleAction = nil
+        onPlayAction = nil
+        onPauseAction = nil
         onNextAction = nil
         onPreviousAction = nil
         isActive = false

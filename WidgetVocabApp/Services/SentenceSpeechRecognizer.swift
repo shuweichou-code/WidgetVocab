@@ -108,6 +108,63 @@ final class SentenceSpeechRecognizer: ObservableObject {
         isListening = false
     }
 
+    /// Transcribes a recorded WAV buffer on-device using SFSpeechRecognizer.
+    /// Used as a seamless fallback when the user selects a text-only AI provider (Groq/OpenRouter/OpenAI)
+    /// in Driving Mode, or if multimodal audio upload fails.
+    static func transcribeWavData(_ wavData: Data, language: String = "en") async -> String? {
+        guard !wavData.isEmpty else { return nil }
+        let status = SFSpeechRecognizer.authorizationStatus()
+        guard status == .authorized else { return nil }
+
+        let localeId = (language == "ja") ? "ja-JP" : SharedStore.shared.speechAccent.rawValue
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeId))
+                ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US")),
+              recognizer.isAvailable else {
+            return nil
+        }
+
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("stt_fallback_\(UUID().uuidString).wav")
+        do {
+            try wavData.write(to: tempURL)
+        } catch {
+            return nil
+        }
+
+        return await withCheckedContinuation { continuation in
+            var resumed = false
+            let finish: @MainActor (String?) -> Void = { result in
+                guard !resumed else { return }
+                resumed = true
+                try? FileManager.default.removeItem(at: tempURL)
+                continuation.resume(returning: result)
+            }
+
+            let request = SFSpeechURLRecognitionRequest(url: tempURL)
+            request.shouldReportPartialResults = false
+            var task: SFSpeechRecognitionTask?
+            task = recognizer.recognitionTask(with: request) { result, error in
+                let isFinal = result?.isFinal ?? false
+                let transcript = result?.bestTranscription.formattedString.trimmingCharacters(in: .whitespacesAndNewlines)
+                let hasError = (error != nil)
+                Task { @MainActor in
+                    if isFinal {
+                        finish((transcript?.isEmpty ?? true) ? nil : transcript)
+                    } else if hasError {
+                        finish(nil)
+                    }
+                }
+            }
+
+            // Safety timeout (8s) so transcription never stalls the driving loop
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                task?.cancel()
+                finish(nil)
+            }
+        }
+    }
+
     /// Evaluates spoken sentence against target sentence word-by-word (for Epop Shadowing feedback).
     static func evaluateShadowing(spoken: String, target: String) -> (score: Int, wordResults: [ShadowingWordResult]) {
         let spokenTokens = Set(normalizeTokens(spoken))

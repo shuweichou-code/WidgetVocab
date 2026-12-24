@@ -214,8 +214,8 @@ struct DrivingDashboardView: View {
 
     private var primaryButtonHint: String {
         switch engine.drivingStatus {
-        case .listening: return "講完停頓約 1.8 秒會自動送出・卡詞可直接夾雜中文"
-        case .thinking: return "WAV 原音已直傳免費 Gemini 分析發音與文法"
+        case .listening: return "講完停頓約 1.6 秒會自動送出・卡詞可直接夾雜中文"
+        case .thinking: return "WAV 原音已直傳免費 Gemini 分析發音與文法，稍候自動回覆"
         case .completed: return "+30 XP 完賽獎勵已入帳，下車後可看完整升級句"
         case .paused: return "螢幕已保持常亮・行車安全第一"
         case .idle: return "全語音引導：①打底設目標字 → ②AI 對話 → ③升級句快刷"
